@@ -1,0 +1,278 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Access</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Cinzel:wght@600;700&family=Space+Grotesk:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="assets/js/auth.js"></script>
+    <style>
+      :root {
+        --ink: #0f1115;
+        --gold: #d4af37;
+        --gold-soft: rgba(212, 175, 55, 0.25);
+        --cream: #f7f2e9;
+        --night: #0c121c;
+        --glass: rgba(12, 18, 28, 0.6);
+        --border: rgba(212, 175, 55, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: var(--cream);
+        background:
+          radial-gradient(900px 420px at 15% -10%, rgba(212, 175, 55, 0.18), transparent 70%),
+          radial-gradient(800px 520px at 85% 10%, rgba(79, 127, 163, 0.18), transparent 70%),
+          linear-gradient(140deg, #070a10, #0f172a 55%, #111827);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 18px;
+      }
+
+      .frame {
+        width: min(960px, 100%);
+        position: relative;
+      }
+
+      .aura {
+        position: absolute;
+        inset: -40px;
+        background:
+          radial-gradient(300px 140px at 20% 0%, rgba(212, 175, 55, 0.25), transparent 70%),
+          radial-gradient(360px 200px at 80% 100%, rgba(82, 154, 178, 0.2), transparent 70%);
+        filter: blur(10px);
+        z-index: 0;
+      }
+
+      .card {
+        position: relative;
+        z-index: 1;
+        padding: 36px;
+        border-radius: 26px;
+        background: var(--glass);
+        border: 1px solid var(--border);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+        backdrop-filter: blur(16px);
+      }
+
+      .title {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+
+      .title h1 {
+        margin: 0;
+        font-family: "Cinzel", serif;
+        font-size: clamp(28px, 4vw, 38px);
+        letter-spacing: 1px;
+        color: var(--gold);
+      }
+
+      .title span {
+        font-family: "Cairo", sans-serif;
+        font-weight: 600;
+        color: #e2e8f0;
+      }
+
+      .login-lead {
+        margin: 0 0 22px;
+        color: #cbd5f5;
+      }
+
+      .login-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 18px;
+      }
+
+      .pane {
+        padding: 22px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .pane h2 {
+        margin: 0 0 14px;
+        color: var(--gold);
+        font-size: 22px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #e2e8f0;
+      }
+
+      input {
+        width: 100%;
+        padding: 11px 12px;
+        margin-bottom: 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        background: rgba(15, 23, 42, 0.7);
+        color: #f8fafc;
+      }
+
+      button {
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        padding: 11px 14px;
+        font-weight: 700;
+        cursor: pointer;
+        background: rgba(212, 175, 55, 0.2);
+        color: var(--gold);
+      }
+
+      button:hover {
+        background: rgba(212, 175, 55, 0.3);
+      }
+
+      .notice {
+        min-height: 22px;
+        margin: 10px 0 0;
+        color: #cbd5f5;
+      }
+
+      .notice.error {
+        color: #fca5a5;
+      }
+
+      .notice.success {
+        color: #86efac;
+      }
+
+      @media (max-width: 640px) {
+        .card {
+          padding: 24px;
+        }
+
+        .title {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <div class="aura"></div>
+      <main class="card">
+        <div class="title">
+          <h1>Course Access</h1>
+          <span>Hello Plus / York Choice</span>
+        </div>
+
+        <p class="login-lead">
+          Sign in and enter your access code to open your launcher page.
+        </p>
+
+        <section class="login-grid">
+          <div class="pane">
+            <h2>Log in</h2>
+            <form id="login-form">
+              <label for="login-email">Email</label>
+              <input type="email" id="login-email" required />
+
+              <label for="login-password">Password</label>
+              <input type="password" id="login-password" required />
+
+              <button type="submit">Log in</button>
+            </form>
+            <p class="notice" id="login-message"></p>
+          </div>
+
+          <div class="pane">
+            <h2>Enter access code</h2>
+            <form id="code-form">
+              <label for="access-code">Access code</label>
+              <input type="text" id="access-code" autocomplete="off" required />
+              <button type="submit">Verify access</button>
+            </form>
+            <p class="notice" id="code-message"></p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const loginForm = document.getElementById("login-form");
+      const codeForm = document.getElementById("code-form");
+      const loginMessage = document.getElementById("login-message");
+      const codeMessage = document.getElementById("code-message");
+
+      function setMessage(el, message, isError) {
+        el.textContent = message;
+        el.className = isError ? "notice error" : "notice success";
+      }
+
+      loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        loginMessage.textContent = "";
+
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value.trim();
+
+        const { error } = await window.Auth.signIn(email, password);
+        if (error) {
+          setMessage(loginMessage, error.message, true);
+          return;
+        }
+
+        setMessage(loginMessage, "Logged in. Enter your access code.", false);
+      });
+
+      codeForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        codeMessage.textContent = "";
+
+        const code = document.getElementById("access-code").value.trim();
+        if (!code) {
+          setMessage(codeMessage, "Access code is required.", true);
+          return;
+        }
+
+        const { data, error } = await window.Auth.activateAccessCode(code);
+        if (error) {
+          setMessage(codeMessage, error.message, true);
+          return;
+        }
+
+        if (data.allowed) {
+          window.Auth.setAccessCode(code);
+          setMessage(codeMessage, "Access granted. Redirecting...", false);
+          window.location.replace("main.html");
+        } else {
+          const reasonMap = {
+            invalid_code: "That access code is invalid.",
+            device_mismatch:
+              "This access code is already linked to another device.",
+            not_authenticated: "Please log in before entering your code.",
+            invalid_device_key: "Device key was missing. Try again.",
+          };
+          const message = reasonMap[data.reason] || "Access denied.";
+          setMessage(codeMessage, message, true);
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mr Moheb Mousa's Final Revision - York Choices Prep 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Cairo:wght@700&display=swap" rel="stylesheet">
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <script src="assets/js/auth.js"></script>
+        <script src="assets/js/page-guard.js"></script>
+        <script>
+            window.PageGuard.guardMainPage();
+        </script>
+    <style>
+        :root {
+            --gold: #d4af37;
+            --bright-yellow: #FFEA00;
+            --dark-gold: #b8860b; 
+            --dark-blue: #0f172a;
+            --glass-bg: rgba(15, 23, 42, 0.85);
+            --glass-border: rgba(212, 175, 55, 0.4);
+            --active-tab: rgba(212, 175, 55, 0.2);
+            --correct-color: #10b981; 
+            --wrong-color: #ef4444;   
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #020617 0%, #1e293b 100%);
+            color: #f8fafc;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            background-attachment: fixed;
+            overflow-x: hidden;
+            overflow: auto;
+        }
+
+        #deviceSelector {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 6, 23, 0.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            z-index: 99999; display: flex; justify-content: center; align-items: center;
+            transition: opacity 0.5s ease;
+        }
+        .selector-box {
+            background: var(--glass-bg); padding: 40px; border-radius: 20px;
+            border: 2px solid var(--dark-gold); text-align: center;
+            box-shadow: 0 0 40px rgba(184, 134, 11, 0.4); max-width: 90%; width: 400px;
+        }
+        .selector-box h2 { font-family: 'Cinzel', serif; color: var(--gold); font-size: 2rem; margin-bottom: 5px; }
+        .selector-box p { font-size: 1.1rem; color: #cbd5e1; margin-bottom: 30px; font-family: 'Cairo', sans-serif;}
+        .device-btns { display: flex; flex-direction: column; gap: 15px; }
+        .device-btns button {
+            background: rgba(212, 175, 55, 0.1); color: var(--gold);
+            border: 1px solid var(--dark-gold); padding: 15px; font-size: 1.2rem;
+            border-radius: 12px; cursor: pointer; transition: all 0.3s ease; font-weight: bold; font-family: 'Cairo', sans-serif;
+        }
+        .device-btns button:hover { background: var(--dark-gold); color: #000; box-shadow: 0 0 20px rgba(184, 134, 11, 0.6); }
+
+        #examTimer {
+            position: fixed; top: 20px; left: 10%; transform: translateX(-50%);
+            background: var(--glass-bg); border: 2px solid var(--gold); color: var(--bright-yellow);
+            padding: 10px 25px; border-radius: 30px; font-family: 'Cinzel', serif;
+            font-size: 1.6rem; font-weight: bold; z-index: 100000;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.5); display: none;
+            backdrop-filter: blur(10px); letter-spacing: 2px;
+        }
+
+        #mainContent { opacity: 0; transition: opacity 0.5s ease; }
+
+        .pharaonic-pattern {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                linear-gradient(45deg, transparent 45%, var(--gold) 45%, var(--gold) 55%, transparent 55%), 
+                linear-gradient(-45deg, transparent 45%, var(--gold) 45%, var(--gold) 55%, transparent 55%);
+            background-size: 60px 60px; opacity: 0.04; z-index: -1;
+        }
+
+        .page-stars {
+            position: fixed; left: 15px; top: 50%; transform: translateY(-50%);
+            display: flex; flex-direction: column; gap: 15px; font-size: 2.2rem; z-index: 1001;
+        }
+        @keyframes starPulse { 0% { transform: scale(1); filter: drop-shadow(0 0 5px var(--bright-yellow)); } 100% { transform: scale(1.15); filter: drop-shadow(0 0 15px var(--bright-yellow)) brightness(1.2); } }
+        .page-stars span { display: inline-block; animation: starPulse 1.5s infinite alternate ease-in-out; }
+
+        .header {
+            position: fixed; top: 0; left: 0; right: 0; text-align: center;
+            padding: 1.5rem 1rem; background: var(--glass-bg);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 3px solid var(--gold); border-radius: 0 0 30px 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8); z-index: 1000;
+        }
+        h1 { font-family: 'Cinzel', serif; color: var(--gold); margin: 0 0 5px 0; font-size: 2.8rem; text-transform: uppercase; letter-spacing: 3px; text-shadow: 0 0 15px rgba(212, 175, 55, 0.5); }
+        .kabsoula-title { font-family: 'Cairo', sans-serif; font-size: 1.8rem; color: #fff; margin: 0 0 5px 0; text-shadow: 0 0 10px var(--gold), 0 0 20px var(--gold); letter-spacing: 2px; }
+        .motto { color: var(--bright-yellow); font-family: 'Segoe UI', Tahoma, sans-serif; font-style: italic; margin-bottom: 5px; font-size: 1.1rem; }
+        h2 { color: #cbd5e1; font-size: 1.2rem; font-weight: 400; margin: 0 0 10px 0; }
+        .subtitle { color: #a7f3d0; font-size: 1.1rem; font-weight: 600; letter-spacing: 1px; padding: 8px 15px; border-top: 1px dashed var(--glass-border); display: inline-block; font-family: 'Cairo', sans-serif;}
+        .phone-number { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #cbd5e1; font-size: 1.15rem; margin: -5px 0 10px 0; letter-spacing: 1.5px; }
+        .phone-number span { color: var(--gold); font-weight: bold; text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); }
+
+        .tabs-container { max-width: 1000px; margin: 260px auto 0 auto; position: relative; z-index: 1; }
+        .tab-buttons { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 25px; justify-content: center; }
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.05); color: #cbd5e1; border: 1px solid var(--glass-border);
+            padding: 14px 28px; border-radius: 12px; cursor: pointer; font-size: 1.1rem; font-weight: 600;
+            transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; font-family: 'Segoe UI', sans-serif;
+        }
+        .tab-btn:hover { background: rgba(255, 255, 255, 0.1); color: white; transform: translateY(-2px); }
+        .tab-btn.active { background: var(--gold); color: var(--dark-blue); box-shadow: 0 0 20px rgba(212, 175, 55, 0.5); border-color: var(--gold); }
+
+        .tab-content {
+            display: none; background: var(--glass-bg); backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px); border: 1px solid var(--glass-border);
+            border-radius: 20px; padding: 35px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4); animation: fadeIn 0.4s ease-in-out;
+        }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .section-title { color: var(--gold); border-bottom: 2px dashed var(--glass-border); padding-bottom: 15px; margin-top: 0; margin-bottom: 30px; font-size: 1.8rem; text-align: center; }
+
+        .q-container { 
+            margin-bottom: 25px; background: rgba(0, 0, 0, 0.25); border-radius: 12px;
+            padding: 20px; border-left: 5px solid var(--gold); transition: transform 0.2s ease;
+        }
+        .q-container:hover { transform: translateX(5px); background: rgba(0, 0, 0, 0.35); }
+        .question-text { font-size: 1.25rem; margin: 0 0 15px 0; line-height: 1.6; color: #f8fafc; direction: ltr; }
+        
+        .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 15px; }
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05); padding: 12px 15px; border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2); color: #cbd5e1; font-size: 1.05rem;
+            cursor: pointer; transition: all 0.3s ease; text-align: left; font-family: inherit;
+        }
+        .option-btn:hover:not(.disabled) { background: rgba(255, 255, 255, 0.15); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .option-btn.correct { background: rgba(16, 185, 129, 0.3) !important; border-color: var(--correct-color) !important; color: #fff; box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
+        .option-btn.incorrect { background: rgba(239, 68, 68, 0.3) !important; border-color: var(--wrong-color) !important; color: #fff; }
+        .option-btn.disabled { cursor: not-allowed; opacity: 0.7; }
+
+        .btn-show {
+            background: transparent; color: var(--gold); border: 1px solid var(--glass-border);
+            padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;
+            transition: all 0.3s ease; font-size: 1.05rem; display: inline-flex; align-items: center; gap: 8px; margin-top: 10px;
+        }
+        .btn-show:hover { background: var(--active-tab); }
+        .answer { max-height: 0; overflow: hidden; transition: all 0.4s ease-out; opacity: 0; margin-top: 0; }
+        .answer.visible { max-height: 800px; opacity: 1; margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--glass-border); }
+        .answer-wrapper { display: flex; flex-direction: column; gap: 8px; }
+        .answer-text { color: #a7f3d0; font-size: 1.2rem; margin: 0; font-weight: bold; }
+        .reason-text { color: #fbbf24; font-size: 1.05rem; margin: 0; font-family: 'Cairo', sans-serif; direction: rtl; text-align: right; border-right: 3px solid #fbbf24; padding-right: 10px; background: rgba(251, 191, 36, 0.05); padding-top: 5px; padding-bottom: 5px; border-radius: 0 5px 5px 0; line-height: 1.6;}
+
+        /* Drag & Drop */
+        .word-bank { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 10px; border: 1px solid var(--glass-border); }
+        .drag-word { padding: 8px 15px; background: rgba(212, 175, 55, 0.1); color: var(--gold); border: 1px solid var(--gold); border-radius: 20px; cursor: grab; font-weight: bold; transition: all 0.2s; user-select: none; }
+        .drag-word:active { cursor: grabbing; transform: scale(1.05); }
+        .drag-word.selected-word { background: var(--gold); color: var(--dark-blue); box-shadow: 0 0 10px var(--gold); transform: scale(1.1); }
+        .drag-word.correct-drop { background: var(--correct-color); color: white; border-color: white; cursor: default; box-shadow: none; transform: scale(1); }
+        .drag-word.wrong-drop { animation: shake 0.5s; background: var(--wrong-color); color: white; border-color: var(--wrong-color); }
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-5px);} 75% {transform: translateX(5px);} }
+        .drop-zone { display: inline-block; min-width: 80px; height: 35px; border-bottom: 2px dashed var(--gold); margin: 0 5px; vertical-align: middle; text-align: center; background: rgba(255,255,255,0.05); border-radius: 5px 5px 0 0; cursor: pointer; transition: background 0.3s; }
+        .drop-zone:hover { background: rgba(212, 175, 55, 0.2); }
+        .drop-zone.filled { border-bottom: none; background: transparent; cursor: default; }
+        .drop-zone .drag-word { margin: 0; padding: 4px 12px; }
+
+        /* Media Queries */
+        body.tablet-mode { padding: 250px 20px 20px 20px; }
+        body.tablet-mode .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 10px; }
+        body.tablet-mode .page-stars span { animation: none; filter: drop-shadow(0 0 8px var(--bright-yellow)); }
+
+        body.mobile-mode { padding: 180px 10px 10px 10px; }
+        body.mobile-mode .header { padding: 1rem 0.5rem; border-radius: 0 0 20px 20px; border-bottom: 3px solid var(--dark-gold); }
+        body.mobile-mode #examTimer { font-size: 1rem; padding: 6px 12px; top: 90px; left: auto; right: 10px; transform: none; }
+        body.mobile-mode h1 { font-size: 1.8rem; letter-spacing: 1px; }
+        body.mobile-mode .kabsoula-title { font-size: 1.3rem; margin-bottom: 5px; }
+        body.mobile-mode h2 { font-size: 1rem; margin-bottom: 5px; }
+        body.mobile-mode .subtitle { font-size: 0.9rem; padding: 5px 10px; }
+        body.mobile-mode .tabs-container { margin-top: 180px; }
+        body.mobile-mode .tab-buttons { gap: 10px; }
+        body.mobile-mode .tab-btn { padding: 10px; font-size: 0.95rem; flex: 1 1 45%; text-align: center; }
+        body.mobile-mode .page-stars { left: 2px; font-size: 1.5rem; }
+        body.mobile-mode .page-stars span { animation: none; filter: drop-shadow(0 0 5px var(--bright-yellow)); opacity: 0.8; }
+        body.mobile-mode .tab-content { padding: 20px 15px; }
+        body.mobile-mode .section-title { font-size: 1.4rem; }
+        body.mobile-mode .q-container { padding: 15px; border-left-width: 3px; border-color: var(--dark-gold); }
+        body.mobile-mode .question-text { font-size: 1.1rem; }
+        body.mobile-mode .options-grid { grid-template-columns: 1fr; gap: 10px; }
+        body.mobile-mode .option-btn { font-size: 1rem; padding: 12px; }
+        body.mobile-mode .btn-show { width: 100%; justify-content: center; }
+    </style>
+</head>
+<body>
+
+    <div id="deviceSelector">
+        <div class="selector-box">
+            <h2>Mr Moheb Mousa</h2>
+            <p>Please select your display device <br> اختر نوع شاشة العرض</p>
+            <div class="device-btns">
+                <button onclick="setDeviceMode('mobile')">📱 Mobile (موبايل)</button>
+                <button onclick="setDeviceMode('tablet')">🖥️ Tablet / Desktop (تابلت)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="examTimer">⏱️ <span id="timerText">02:00:00</span></div>
+
+    <div id="mainContent">
+        <div class="pharaonic-pattern"></div>
+        <div class="page-stars">
+            <span>🌟</span><span>🌟</span><span>🌟</span><span>🌟</span><span>🌟</span>
+        </div>
+          <div class="header">
+            <h1>Mr Moheb Mousa</h1>
+            <div class="phone-number">📞 <span>01200621226</span></div>
+            <div class="kabsoula-title">( الكبسولة )</div>
+            <div class="motto">"Think like a Distinguished Student"</div>
+            <h2>York Choices - Prep 3 Final Revision</h2>
+            <div class="subtitle">Interactive Question Bank for the Distinguished Students of Aswan & Egypt</div>
+        </div>
+
+        <div class="tabs-container">
+            <div class="tab-buttons" id="tabButtons"></div>
+            <div id="tabContents"></div>
+        </div>
+    </div>
+
+    <script>
+        function setDeviceMode(mode) {
+            const body = document.body;
+            if (mode === 'mobile') {
+                body.classList.add('mobile-mode');
+            } else {
+                body.classList.add('tablet-mode');
+            }
+            const selector = document.getElementById('deviceSelector');
+            selector.style.opacity = '0';
+            setTimeout(() => {
+                selector.style.display = 'none';
+                document.getElementById('mainContent').style.opacity = '1';
+                body.style.overflow = 'auto'; 
+                startTimer();
+            }, 500);
+        }
+
+        function startTimer() {
+            document.getElementById('examTimer').style.display = 'block';
+            let time = 120 * 60; 
+            const timerEl = document.getElementById('timerText');
+            setInterval(() => {
+                let h = Math.floor(time / 3600);
+                let m = Math.floor((time % 3600) / 60).toString().padStart(2, '0');
+                let s = (time % 60).toString().padStart(2, '0');
+                timerEl.innerText = h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
+                if(time > 0) time--;
+            }, 1000);
+        }
+
+        const applauseSound = new Audio('https://www.myinstants.com/media/sounds/applause-1.mp3');
+        let audioTimeout; 
+
+        function playApplause() {
+            try {
+                if (audioTimeout) clearTimeout(audioTimeout);
+                applauseSound.currentTime = 0; 
+                applauseSound.play();
+                audioTimeout = setTimeout(() => {
+                    applauseSound.pause();
+                    applauseSound.currentTime = 0;
+                }, 1200); 
+            } catch(err) {
+                console.log("Audio play prevented:", err);
+            }
+        }
+
+        function burstExplosion(x, y) {
+            const colors = ['#FFEA00', '#FFD700', '#10b981', '#ffffff', '#3b82f6', '#ef4444', '#f59e0b', '#ec4899'];
+            for (let i = 0; i < 150; i++) {
+                let confetti = document.createElement('div');
+                confetti.style.position = 'fixed';
+                confetti.style.left = x + 'px';
+                confetti.style.top = y + 'px';
+                confetti.style.width = (Math.random() * 10 + 6) + 'px';
+                confetti.style.height = (Math.random() * 20 + 10) + 'px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.zIndex = '9999';
+                confetti.style.pointerEvents = 'none';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '4px';
+                document.body.appendChild(confetti);
+
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * (window.innerWidth * 0.7) + 150; 
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+                const rotation = Math.random() * 1080 - 540;
+
+                let animation = confetti.animate([
+                    { transform: `translate(0, 0) rotate(0deg) scale(1)`, opacity: 1 },
+                    { transform: `translate(${tx}px, ${ty}px) rotate(${rotation}deg) scale(0)`, opacity: 0 }
+                ], { duration: Math.random() * 1000 + 1000, easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)' });
+
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+
+        // Drag and Drop
+        let selectedWord = null;
+        let draggedItem = null;
+
+        function allowDrop(ev) { ev.preventDefault(); }
+
+        function drag(ev) {
+            draggedItem = ev.target;
+            ev.dataTransfer.setData("text", ev.target.innerText);
+            if(selectedWord) selectedWord.classList.remove('selected-word');
+            selectedWord = ev.target; 
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            const zone = ev.target.closest('.drop-zone');
+            if (zone && zone.children.length === 0) {
+                handleWordPlacement(zone, draggedItem);
+            }
+        }
+
+        function selectWord(el) {
+            if(el.classList.contains('correct-drop')) return;
+            if(selectedWord) selectedWord.classList.remove('selected-word');
+            selectedWord = el;
+            el.classList.add('selected-word');
+        }
+
+        function clickZone(zone) {
+            if(!selectedWord || zone.children.length > 0) return;
+            handleWordPlacement(zone, selectedWord);
+        }
+
+        function handleWordPlacement(zone, wordElement) {
+            const expectedAnswer = zone.dataset.answer.trim().toLowerCase();
+            const droppedText = wordElement.innerText.trim().toLowerCase();
+
+            if (droppedText === expectedAnswer) {
+                zone.appendChild(wordElement);
+                wordElement.classList.remove('selected-word');
+                wordElement.classList.add('correct-drop');
+                wordElement.draggable = false;
+                zone.classList.add('filled');
+                selectedWord = null;
+                checkReadCompleteVictory(zone.closest('.q-container'));
+            } else {
+                wordElement.classList.add('wrong-drop');
+                setTimeout(() => wordElement.classList.remove('wrong-drop'), 500);
+            }
+        }
+
+        function checkReadCompleteVictory(container) {
+            const zones = container.querySelectorAll('.drop-zone');
+            const allFilled = Array.from(zones).every(zone => zone.classList.contains('filled'));
+            if(allFilled && !container.dataset.solved) {
+                container.dataset.solved = "true";
+                playApplause();
+                const rect = container.getBoundingClientRect();
+                burstExplosion(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            }
+        }
+
+        // Quiz Data extracted from York Choices Prep 3 Revision
+        const quizData = [
+            {
+                id: "vocab_mcq",
+                title: "Vocabulary",
+                sectionTitle: "Vocabulary Practice (Choose the correct answer)",
+                questions: [
+                    {q: "1. Someone who expresses themselves clearly and effectively is...", options: ["Arrogant", "Articulate", "Reclusive", "Absent-minded"], a: "Articulate", expl: "الشخص الفصيح (Articulate) هو اللي بيقدر يعبر عن نفسه بوضوح."},
+                    {q: "2. A person who is very careful and pays great attention to every small detail is...", options: ["Meticulous", "Eccentric", "Outgoing", "Balanced"], a: "Meticulous", expl: "الشخص الدقيق (Meticulous) هو اللي بيهتم بكل التفاصيل الصغيرة."},
+                    {q: "3. John is so ...........; he always thinks he is better than everyone else.", options: ["Dedicated", "Sensitive", "Arrogant", "Thoughtful"], a: "Arrogant", expl: "عشان هو بيعتقد إنه أحسن من غيره يبقى شخص متكبر (Arrogant)."},
+                    {q: "4. An........... person loves meeting new people and being in social groups.", options: ["Analytical", "Outgoing", "Reserved", "Single-minded"], a: "Outgoing", expl: "الشخص الاجتماعي (Outgoing) بيحب يقابل ناس جديدة ويتواجد في مجموعات."},
+                    {q: "5. It would be ..........to take an umbrella since the sky is very dark.", options: ["Sensitive", "Sensible", "Hostile", "Witty"], a: "Sensible", expl: "من العقل والحكمة (Sensible) إنك تاخد شمسية لأن السما ضلمة."},
+                    {q: "6. He is ..........to his work; he spends 12 hours a day in the office.", options: ["Dedicated", "Arrogant", "Creative", "Balanced"], a: "Dedicated", expl: "بيقضي ١٢ ساعة في شغله يبقى هو شخص مكرس ومتفاني (Dedicated) في عمله."},
+                    {q: "7. An ..........person has strange or unusual habits that others might find odd.", options: ["Energetic", "Eccentric", "Enthusiastic", "Logical"], a: "Eccentric", expl: "الشخص غريب الأطوار (Eccentric) بيبقى عنده عادات غريبة الناس بتشوفها مش مألوفة."},
+                    {q: "8. Sarah is very ............ she gets upset easily if someone says something mean.", options: ["Sensible", "Sensitive", "Ambitious", "Driven"], a: "Sensitive", expl: "عشان بتزعل بسرعة من أي كلمة وحشة تبقى هي حساسة (Sensitive)."},
+                    {q: "9. My grandfather is quite........; he forgets where he puts his glasses every day.", options: ["Single-minded", "Absent-minded", "Analytical", "Idealistic"], a: "Absent-minded", expl: "عشان بينسى نضارته كل يوم يبقى هو شخص شارد الذهن (Absent-minded)."},
+                    {q: "10. A..........person uses reason and facts to solve problems.", options: ["Creative", "Logical", "Hostile", "Reclusive"], a: "Logical", expl: "الشخص المنطقي (Logical) هو اللي بيستخدم العقل والحقائق في حل المشاكل."},
+                    {q: "11. He is great at ........... he can win any argument with facts.", options: ["Doing puzzles", "Debating issues", "Telling jokes", "Blinking"], a: "Debating issues", expl: "عشان بيكسب أي نقاش بالحقائق يبقى هو ممتاز في مناقشة القضايا (Debating issues)."},
+                    {q: "12. When she is nervous, she.......... with her pen during the exam.", options: ["Fidgets", "Shrugs", "Stares", "Snarls"], a: "Fidgets", expl: "لما بتكون متوترة بتلعب وتتململ (Fidgets) بالقلم بتاعها."},
+                    {q: "13. Some people bite their ..........when they are stressed.", options: ["Feet", "Nails", "Hair", "Eyes"], a: "Nails", expl: "الناس المتوترة عادة بتعض أظافرها (Nails)."},
+                    {q: "14. He just .............his shoulders because he didn't know the answer.", options: ["Tapped", "Shrugged", "Giggled", "Blinked"], a: "Shrugged", expl: "هز كتافه (Shrugged) لأنه مكنش عارف الإجابة."},
+                    {q: "15. My brother is very good at ............; he solves the Rubik's cube in seconds.", options: ["Making speeches", "Playing sports", "Doing puzzles", "Tipping"], a: "Doing puzzles", expl: "حل مكعب روبيك يعتبر من حل الألغاز (Doing puzzles)."},
+                    {q: "16. She couldn't stop ..........after her friend told a funny story.", options: ["Frowning", "Giggling", "Shrugging", "Tapping"], a: "Giggling", expl: "مقدرتش تبطل ضحك (Giggling) بعد ما صاحبتها قالت قصة مضحكة."},
+                    {q: "17. To be a good leader, you should be good at ..........to inspire people.", options: ["Biting nails", "Making speeches", "Fidgeting", "Blinking"], a: "Making speeches", expl: "القائد الناجح لازم يكون شاطر في إلقاء الخطابات (Making speeches) عشان يلهم الناس."},
+                    {q: "18. He constantly.......... his feet on the floor when he listens to music.", options: ["Taps", "Blinks", "Frowns", "Shrugs"], a: "Taps", expl: "بيخبط برجله على الأرض (Taps) وهو بيسمع موسيقى."},
+                    {q: "19. A person who is good at...........usually has many friends.", options: ["Frowning", "Getting on with people", "Being reclusive", "Snarling"], a: "Getting on with people", expl: "الشخص اللي بيعرف يتعامل وينسجم مع الناس (Getting on with people) بيكون عنده أصحاب كتير."},
+                    {q: "20. He ..........when he is angry or confused.", options: ["Giggles", "Frowns", "Taps", "Shrugs"], a: "Frowns", expl: "لما بيكون غضبان بيكشر أو يعبس (Frowns)."},
+                    {q: "21. I had to ..........so I wouldn't wake up my sleeping parents.", options: ["Stride", "Tiptoe", "Snarl", "Exclaim"], a: "Tiptoe", expl: "اضطريت أمشي على طراطيف صوابعي (Tiptoe) عشان مصحيش أهلي."},
+                    {q: "22. \"Please help me!\" she.......... urgently.", options: ["Whispered", "Begged", "Stared", "Strolled"], a: "Begged", expl: "كانت بتتوسل (Begged) عشان حد يساعدها بضرورة."},
+                    {q: "23. It's rude to ..........at people for a long time.", options: ["Stare", "Whisper", "Giggles", "Shrug"], a: "Stare", expl: "من قلة الذوق إنك تبحلق (Stare) في الناس لفترة طويلة."},
+                    {q: "24. The thief.......... quietly so the police wouldn't hear him.", options: ["Exclaimed", "Whispered", "Snarled", "Strode"], a: "Whispered", expl: "الحرامي همس (Whispered) بصوت واطي عشان البوليس ميسمعوش."},
+                    {q: "25. Mozart was a ..........; he started composing music at the age of five.", options: ["Child prodigy", "Amateur", "Critic", "Peer"], a: "Child prodigy", expl: "موزارت كان طفل معجزة (Child prodigy) لأنه بدأ يألف موسيقى وهو عنده ٥ سنين."},
+                    {q: "26. All your hard work will.......... when you get your exam results.", options: ["Fall about", "Pay off", "Start off", "End up"], a: "Pay off", expl: "تعبك كله هيجيب نتيجة (Pay off) لما تستلم نتيجة الامتحان."},
+                    {q: "27. An............ does something for fun, not as a professional job.", options: ["Amateur", "Expert", "Artist", "Athlete"], a: "Amateur", expl: "الهاوي (Amateur) هو اللي بيعمل حاجة للمتعة ومش كشغل احترافي."},
+                    {q: "28. The wolf.......... at the hunters to warn them to stay away.", options: ["Whispered", "Snarled", "Giggled", "Tiptoed"], a: "Snarled", expl: "الذئب كشر عن أنيابه وزمجر (Snarled) عشان يحذر الصيادين."},
+                    {q: "29. He is ..........with video games; he plays them all day and night.", options: ["Obsessed with", "Interested on", "Good at", "Fed up"], a: "Obsessed with", expl: "بيلعب ليل ونهار يبقى هو مهووس بـ (Obsessed with) ألعاب الفيديو."},
+                    {q: "30. Parents often make many ..........for the sake of their children.", options: ["Exhibitions", "Sacrifices", "Treatises", "Gigs"], a: "Sacrifices", expl: "الآباء دايماً بيقدموا تضحيات (Sacrifices) كتير عشان ولادهم."},
+                    {q: "31. Omar gets bored after school, so he usually .......... with his friends instead of staying at home.", options: ["hangs out", "locks", "dismisses", "denies"], a: "hangs out", expl: "بيحس بالملل فبيخرج ويتسكع (hangs out) مع أصحابه."},
+                    {q: "32. The teacher asked the students not to .......... in the corridor because it was disturbing other classes.", options: ["roam", "hang around", "set up", "stack away"], a: "hang around", expl: "المدرس طلب منهم ميتسكعوش أو يقفوا بدون هدف (hang around) في الممر."},
+                    {q: "33. After finishing the exam, the students felt relaxed because it was finally ..........", options: ["off", "over", "stuck", "set up"], a: "over", expl: "الطلاب ارتاحوا عشان الامتحان أخيراً انتهى (over)."},
+                    {q: "34. Salma tried to solve the problem, but she .......... and couldn't continue.", options: ["got stuck", "set up", "headed on", "stacked away"], a: "got stuck", expl: "سلمى حاولت تحل المشكلة بس علقت (got stuck) ومقدرتش تكمل."},
+                    {q: "35. When the teacher entered the class, everyone stopped talking and she became the ..........", options: ["sense of community", "centre of attention", "cultural diversity", "self-interest"], a: "centre of attention", expl: "لما المدرسة دخلت، بقت هي محط الاهتمام (centre of attention)."},
+                    {q: "36. The school organized a cultural day to show .......... between students from different countries.", options: ["migration", "hierarchy", "cultural diversity", "denial"], a: "cultural diversity", expl: "المدرسة نظمت يوم عشان تظهر التنوع الثقافي (cultural diversity)."},
+                    {q: "37. Even when the task is difficult, good students try to .......... their work instead of giving up.", options: ["hang around", "get on with", "dismiss", "roam"], a: "get on with", expl: "الطلاب الشاطرين بيستمروا ويكملوا (get on with) شغلهم حتى لو كان صعب."},
+                    {q: "38. Some students prefer to .......... after school instead of going home immediately.", options: ["hang around", "deny", "stack away", "dismiss"], a: "hang around", expl: "بعض الطلاب بيفضلوا يتسكعوا (hang around) بعد المدرسة."},
+                    {q: "39. The children were very noisy in the .........., so the teacher asked them to go back to class.", options: ["corridor", "hierarchy", "migration", "community"], a: "corridor", expl: "الأطفال كانوا عاملين دوشة في الممر (corridor)."},
+                    {q: "40. Instead of helping his friend, he only thought about himself and showed clear ..........", options: ["solidarity", "self-interest", "empathy", "migration"], a: "self-interest", expl: "مفكرش غير في نفسه، فده بيدل على الأنانية والمصلحة الشخصية (self-interest)."},
+                    {q: "41. The teacher was very kind and tried to understand how the student felt, so she showed real ..........", options: ["hierarchy", "empathy", "migration", "denial"], a: "empathy", expl: "المعلمة حاولت تفهم شعور الطالب فبكدا أظهرت تعاطف وتفهم (empathy)."},
+                    {q: "42. Some animals travel thousands of kilometers every year. This kind of movement is called ..........", options: ["hierarchy", "migration", "solidarity", "imagination"], a: "migration", expl: "سفر الحيوانات لمسافات طويلة كل سنة بيسمى الهجرة (migration)."},
+                    {q: "43. Some people live in one place all their lives, while others are .......... and move from place to place.", options: ["settled", "remarkable", "nomadic", "indigenous"], a: "nomadic", expl: "الناس اللي بتتنقل من مكان لمكان بنسميهم بدو أو رحل (nomadic)."},
+                    {q: "44. Although the idea sounded strange at first, the results were really .......... and surprised everyone.", options: ["imaginary", "remarkable", "biased", "settled"], a: "remarkable", expl: "النتيجة فاجأت الكل فكانت نتيجة استثنائية وملحوظة (remarkable)."},
+                    {q: "45. Some students think they are more important than others because of the .......... system in the school.", options: ["migration", "hierarchy", "empathy", "corridor"], a: "hierarchy", expl: "التفكير بإن حد أهم من حد بييجي من نظام الطبقية أو التسلسل الهرمي (hierarchy)."},
+                    {q: "46. The children respected the people because they were the original .......... inhabitants of the country.", options: ["nomadic", "imaginary", "indigenous", "remarkable"], a: "indigenous", expl: "الناس الأصليين للبلد بنسميهم السكان الأصليين (indigenous)."},
+                    {q: "47. The idea was only .......... and not based on real facts.", options: ["remarkable", "hypothetical", "settled", "biased"], a: "hypothetical", expl: "عشان الفكرة مش مبنية على حقائق، فبتكون فكرة افتراضية (hypothetical)."},
+                    {q: "48. She refused to admit her mistake and continued to .......... the truth.", options: ["dismiss", "deny", "roam", "stack"], a: "deny", expl: "رفضت تعترف بغلطتها واستمرت في إنكار (deny) الحقيقة."},
+                    {q: "49. Some students make unfair decisions because they are .......... and don't treat everyone equally.", options: ["sympathetic", "biased", "remarkable", "imaginary"], a: "biased", expl: "القرارات الغير عادلة بتيجي من أشخاص متحيزين (biased)."},
+                    {q: "50. Even though the project was difficult, the students decided to .......... and finish it together.", options: ["hang around", "get on with it", "roam it", "dismiss it"], a: "get on with it", expl: "قرروا يكملوا ويستمروا في المشروع (get on with it) رغم صعوبته."}
+                ]
+            },
+            {
+                id: "vocab_fill",
+                title: "Vocab Context",
+                sectionTitle: "Vocabulary Practice (Drag & Drop the correct word)",
+                isDragDrop: true,
+                questions: [
+                    {
+                        title: "1. In the Exam Room",
+                        words: ["Observe", "Tiptoe", "Stride", "Stare", "Confront"],
+                        text: "The school corridor was silent during the exam. The teacher asked the students to {1} carefully before answering any question. One student tried to {2} quietly to the door so as not to disturb anyone. Another student began to {3} confidently across the room to hand in the paper. A boy at the back continued to {4} at the clock, waiting for the exam to end.",
+                        answers: ["Observe", "Tiptoe", "Stride", "Stare"]
+                    },
+                    {
+                        title: "2. The Sick Patient",
+                        words: ["consulting room", "pallid", "sunken", "exclaim", "beg"],
+                        text: "The patient sat nervously in the {1} waiting for the doctor. His face looked {2} and his eyes appeared {3}. When the doctor finally entered, he could not help but {4} in surprise at the man's condition. Feeling weak and tired, the patient had to {5} for immediate treatment, hoping the doctor would understand the seriousness of the situation.",
+                        answers: ["consulting room", "pallid", "sunken", "exclaim", "beg"]
+                    },
+                    {
+                        title: "3. A Scary Encounter",
+                        words: ["stroll", "inquire", "snarl", "thug", "whisper"],
+                        text: "As I took a quiet {1} through the narrow street, I noticed a shadowy figure following me. When I turned around to {2} what he wanted, he didn't answer right away. Instead, he let out a low {3} that sent a chill down my spine. I realized he was a {4} known in the area for causing trouble. Leaning closer, he began to {5} a warning that was meant only for my ears.",
+                        answers: ["stroll", "inquire", "snarl", "thug", "whisper"]
+                    },
+                    {
+                        title: "4. The Police Investigation",
+                        words: ["hang around", "agent", "get on with", "use up", "come down"],
+                        text: "During the investigation, the police officer told the witness not to {1} near the building. As an experienced {2}, he preferred to {3} his work calmly and efficiently. Supplies were limited, so he warned the team not to {4} their energy too early. As night fell, tension seemed to {5} over the entire neighborhood, making everyone alert and cautious.",
+                        answers: ["hang around", "agent", "get on with", "use up", "come down"]
+                    }
+                ]
+            },
+            {
+                id: "grammar_mcq",
+                title: "Grammar Rules",
+                sectionTitle: "Grammar: Modals & Conditionals",
+                questions: [
+                    {q: "1. There are dark clouds in the sky. It ............rain at any time.", options: ["might", "is bound to", "tends to", "is supposed to"], a: "might", expl: "السحب الغامقة بتدي احتمالية، فبنستخدم might يعني (ممكن)."},
+                    {q: "2. We ...................respect thoughtful and intelligent people.", options: ["seem", "tend to", "are supposed to", "bound to"], a: "tend to", expl: "إحنا بنميل لاحترام الأشخاص الأذكياء والمفكرين (tend to)."},
+                    {q: "3. Oh, you are at home! You are ..........be at work now.", options: ["bound to", "supposed to", "might", "seem to"], a: "supposed to", expl: "المفروض إنك تكون في الشغل دلوقتي! فبنستخدم supposed to."},
+                    {q: "4. If you study for 10 hours a day, you are ............pass the exam.", options: ["bound to", "might", "tend to", "seem to"], a: "bound to", expl: "بما إنك بتذاكر ١٠ ساعات في اليوم، فمن المؤكد (bound to) إنك هتنجح."},
+                    {q: "5. Success ..........be easier if you come from a culture of hard work.", options: ["seems to", "is supposed to", "bound to", "may"], a: "seems to", expl: "النجاح بيبدو إنه أسهل (seems to) لما تكون متعود على ثقافة العمل الجاد."},
+                    {q: "6. Child prodigies often become obsessed ........their special talents.", options: ["by", "with", "at", "for"], a: "with", expl: "حرف الجر اللي بييجي مع المهووس (obsessed) هو with."},
+                    {q: "7. To be successful, you usually have to ..........many sacrifices.", options: ["do", "give", "make", "take"], a: "make", expl: "التعبير الصحيح لتقديم التضحيات هو make sacrifices."},
+                    {q: "8. Although she isn't my favorite, she ..........have a great voice.", options: ["does", "is", "would", "has"], a: "does", expl: "استخدمنا does للتوكيد قبل المصدر (have) يعني هي (بالفعل) تمتلك صوت رائع."},
+                    {q: "9. I didn't go to the party, but I ..........go to the cinema last night.", options: ["was", "did", "would", "were"], a: "did", expl: "برضو للتوكيد في زمن الماضي البسيط بنستخدم did وبعدها المصدر."},
+                    {q: "10. We ..........assume that all famous people are happy, but they aren't.", options: ["tend to", "are bound to", "supposed to", "may"], a: "tend to", expl: "إحنا بنميل لافتراض (tend to assume) إن المشاهير سعداء، بس ده مش حقيقي."},
+                    {q: "11. He has been practicing piano for 10 hours a day. He ..........be exhausted.", options: ["can't", "must", "tends to", "supposed to"], a: "must", expl: "بيتمرن ١٠ ساعات، يبقى أكيد هو مرهق جداً، فبنستخدم must للاستنتاج المؤكد."},
+                    {q: "12. I'm not sure where Sarah is. She ..........be at the library.", options: ["must", "can't", "might", "is bound to"], a: "might", expl: "قال I'm not sure (أنا مش متأكد) فبنستخدم might للاحتمال الضعيف."},
+                    {q: "13. It's 3:00 AM and the lights are still on in his room. He ..........be sleeping.", options: ["must", "can't", "might", "tends to"], a: "can't", expl: "النور لسة شغال الساعة ٣ الفجر، يبقى أكيد هو مش نايم (الاستنتاج المنفي بـ can't)."},
+                    {q: "14. People ..........believe everything they read on the internet.", options: ["bound to", "must", "tend to", "can't"], a: "tend to", expl: "الناس بتميل (tend to) لتصديق اللي بيقرأوه على النت."},
+                    {q: "15. The sky is very dark and cloudy. It ..........rain later.", options: ["is supposed to", "is bound to", "can't", "tends to"], a: "is bound to", expl: "السما مضلمة جداً وفيها غيوم، يبقى من المؤكد (is bound to) إنها هتمطر."},
+                    {q: "16. You just ate a huge meal! You ..........be hungry already.", options: ["must", "may", "can't", "tend to"], a: "can't", expl: "لسة واكل وجبة كبيرة جداً! يبقى أكيد أنت مش جعان (can't)."},
+                    {q: "17. He is one of the smartest students; he ..........pass the exam easily.", options: ["is bound to", "can't", "tends to", "may"], a: "is bound to", expl: "لأنه من أذكى الطلاب، فمن المؤكد (is bound to) إنه هينجح بسهولة."},
+                    {q: "18. This movie is ..........be the best one of the year, according to the reviews.", options: ["must", "supposed to", "can't", "tends to"], a: "supposed to", expl: "بناءً على المراجعات، من المفترض (supposed to) إن ده أحسن فيلم في السنة."},
+                    {q: "19. I haven't seen them for ages. They ..........moved to a different city.", options: ["must have", "can't have", "tend to", "are bound to"], a: "must have", expl: "مشفتهمش من زمان جداً، يبقى أكيد عزلوا لمدينة تانية (استنتاج مؤكد في الماضي must have + PP)."},
+                    {q: "20. Cats ..........sleep for many hours during the day.", options: ["are bound to", "are supposed to", "tend to", "must have"], a: "tend to", expl: "القطط بتميل (tend to) إنها تنام ساعات طويلة خلال اليوم."},
+                    {q: "21. If you heat ice, it ..........", options: ["melts", "will melt", "would melt", "melted"], a: "melts", expl: "دي حقيقة علمية فبنستخدم حالة Zero Conditional (مضارع بسيط في الناحيتين)."},
+                    {q: "22. If it .......... today, we will stay at home.", options: ["rains", "rained", "rain", "will rain"], a: "rains", optionChoice: true, expl: "دي حالة First Conditional لأن جواب الشرط will stay، يبقى فعل الشرط لازم يكون مضارع بسيط (rains)."},
+                    {q: "23. If I .......... more free time, I would travel more.", options: ["have", "had", "will have", "had had"], a: "had", expl: "دي حالة Second Conditional عشان عندنا would travel، يبقى فعل الشرط في الماضي البسيط (had)."},
+                    {q: "24. If she .......... hard, she will pass the exam.", options: ["studies", "studied", "study", "had studied"], a: "studies", expl: "عندنا جواب الشرط will pass (حالة أولى)، يبقى فعل الشرط مضارع بسيط (studies)."},
+                    {q: "25. If you mix red and blue, you .......... purple.", options: ["get", "would get", "will get", "got"], a: "get", expl: "حقيقة علمية (دمج الألوان) فبنستخدم الحالة الصفرية (مضارع بسيط)."},
+                    {q: "26. If they .........., they would miss the bus.", options: ["don't hurry", "didn't hurry", "won't hurry", "haven't hurried"], a: "didn't hurry", expl: "جواب الشرط فيه would miss (حالة تانية)، يبقى لازم الشرط يكون ماضي بسيط منفي (didn't hurry)."},
+                    {q: "27. If I saw him, I .......... him the truth.", options: ["tell", "would tell", "will tell", "told"], a: "would tell", expl: "الشرط saw في الماضي البسيط، يبقى جواب الشرط بيكون would + مصدر (would tell)."},
+                    {q: "28. If you touch fire, you .......... burned.", options: ["get", "would get", "will get", "got"], a: "get", expl: "حقيقة ثابتة بنستخدم فيها Zero Conditional (get)."},
+                    {q: "29. If he saves enough money, he .......... a car.", options: ["will buy", "would buy", "buys", "bought"], a: "will buy", expl: "حدث مستقبلي محتمل (الحالة الأولى) لأن الشرط saves مضارع، يبقى الجواب will buy."}
+                ]
+            },
+            {
+                id: "rewrite",
+                title: "Rewrite Qs",
+                sectionTitle: "Grammar Rewrite Exercises",
+                questions: [
+                    {q: "1. Perhaps he's got a musical talent. <b>(may)</b>", a: "He may have a musical talent.", expl: "بنشيل Perhaps (ربما) وبنحط may بعد الفاعل (He) وبنرجع الفعل للمصدر (have)."},
+                    {q: "2. I don't believe they failed the exam. <b>(can't)</b>", a: "They can't have failed the exam.", expl: "استنتاج منفي قوي في الماضي عشان كدة استخدمنا (can't have + PP). شلنا I don't believe."},
+                    {q: "3. He is most probably working now. <b>(bound)</b>", a: "He is bound to be working now.", expl: "بنشيل most probably وبنستخدم التركيبة (is bound to + المصدر) للتعبير عن التأكد."},
+                    {q: "4. I think they enjoy studying. <b>(seem)</b>", a: "They seem to enjoy studying.", expl: "بنشيل I think وبنبدأ بالفاعل They وبعده seem to والمصدر (enjoy)."},
+                    {q: "5. Everybody says that he is the best student at his college. <b>(supposed)</b>", a: "He is supposed to be the best student at his college.", expl: "عشان الجملة بتعبر عن حاجة الناس كلها بتقولها أو مفترضاها، بنستخدم (is supposed to)."},
+                    {q: "6. Asian kids study more than European schoolchildren. <b>(tend)</b>", a: "Asian kids tend to study more than European schoolchildren.", expl: "بنستخدم tend to (يميل إلى) بعد الفاعل عشان نعبر عن عادة أو اتجاه عام."},
+                    {q: "7. I'm certain he received a lot of support from his family. <b>(must)</b>", a: "He must have received a lot of support from his family.", expl: "بنشيل I'm certain لأن الاستنتاج مؤكد في الماضي، فبنستخدم (must have + PP)."},
+                    {q: "8. Successful people are confident. <b>(seem)</b>", a: "Successful people seem to be confident.", expl: "بنحط seem to قبل المصدر من الفعل are اللي هو (be)."},
+                    {q: "9. Children spend a lot of time doing things they love. <b>(tend)</b>", a: "Children tend to spend a lot of time doing things they love.", expl: "بنضيف tend to قبل الفعل الأساسي (spend)."},
+                    {q: "10. Good students study hard. <b>(bound)</b>", a: "Good students are bound to study hard.", expl: "لأن دي حاجة مؤكدة، استخدمنا (are bound to) قبل الفعل (study)."},
+                    {q: "11. I didn't study hard, so I failed the exam. <b>(If...)</b>", a: "If I had studied hard, I wouldn't have failed the exam.", expl: "الجملة في الماضي فبنستخدم حالة If التالتة (ماضي تام الناحية دي و would have الناحية التانية)، وبنعكس الإثبات والنفي."},
+                    {q: "12. She missed the bus, so she was late for school. <b>(If...)</b>", a: "If she hadn't missed the bus, she wouldn't have been late for school.", expl: "حالة If التالتة للاستحالة في الماضي: بننفي الحدث اللي حصل (missed -> hadn't missed) ونعكس النتيجة."},
+                    {q: "13. We didn't leave early, so we missed the train. <b>(If...)</b>", a: "If we had left early, we wouldn't have missed the train.", expl: "لو كنا مشينا بدري، مكناش فوتنا القطر (استخدام الحالة الثالثة had + PP و wouldn't have + PP)."},
+                    {q: "14. He didn't set his alarm, so he overslept. <b>(If...)</b>", a: "If he had set his alarm, he wouldn't have overslept.", expl: "بنفس القاعدة (الحالة الثالثة)، بنعكس الجملة اللي فيها النفي لإثبات واللي فيها الإثبات لنفي."},
+                    {q: "15. They didn't practice, so they lost the match. <b>(If...)</b>", a: "If they had practiced, they wouldn't have lost the match.", expl: "التخيل في الماضي بيحتاج If الحالة الثالثة: If + Past Perfect, Subject + would have + Past Participle."}
+                ]
+            },
+            {
+                id: "dialogues",
+                title: "Dialogue",
+                sectionTitle: "Complete the following Dialogue",
+                questions: [
+                    { 
+                        q: "<b>Describe a person you know well</b><br><br><b>A:</b> Who is a person you know well?<br><b>B:</b> (1) ....................<br><b>A:</b> (2) .................... ?<br><b>B:</b> I have known my cousin since we were children.<br><b>A:</b> How would you describe his personality?<br><b>B:</b> (3) .................... .<br><b>A:</b> What does he like doing in his free time?<br><b>B:</b> (4) ....................", 
+                        a: "(1) I know my cousin well.<br>(2) How long have you known him?<br>(3) He is very sensible and outgoing.<br>(4) He likes playing sports and reading.", 
+                        expl: "(1) بناءً على إجابة B في السطر الثالث اللي ذكر فيها (my cousin)، يبقى هو بيتكلم عن ابن عمه.<br>(2) الإجابة فيها (since) يعني منذ، فالاستفهام المناسب عن المدة الزمنية هو How long في المضارع التام.<br>(3) بيسأله يوصف شخصيته، فممكن نكتب أي صفتين إيجابيتين من الكلمات اللي درسناها زي (sensible / outgoing / meticulous).<br>(4) سؤال إضافي عن هواياته نقدر نرد عليه بأي نشاطات زي الرياضة والقراءة." 
+                    }
+                ]
+            }
+        ];
+
+        const tabButtonsContainer = document.getElementById('tabButtons');
+        const tabContentsContainer = document.getElementById('tabContents');
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.dataset.target === tabId) btn.classList.add('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+                if(content.id === tabId) content.classList.add('active');
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        quizData.forEach((page, index) => {
+            const btn = document.createElement('button');
+            btn.className = `tab-btn ${index === 0 ? 'active' : ''}`;
+            btn.textContent = page.title;
+            btn.dataset.target = page.id;
+            btn.onclick = () => switchTab(page.id);
+            tabButtonsContainer.appendChild(btn);
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = `tab-content ${index === 0 ? 'active' : ''}`;
+            contentDiv.id = page.id;
+
+            const title = document.createElement('h2');
+            title.className = 'section-title';
+            title.innerHTML = page.sectionTitle;
+            contentDiv.appendChild(title);
+
+            if (page.isDragDrop) {
+                const instructionsP = document.createElement('p');
+                instructionsP.style.color = '#fbbf24';
+                instructionsP.style.textAlign = 'center';
+                instructionsP.style.fontWeight = 'bold';
+                instructionsP.innerHTML = "👆 اسحب الكلمة لمكانها الصحيح، أو اضغط على الكلمة ثم اضغط على الفراغ (Click a word, then click a blank).";
+                contentDiv.appendChild(instructionsP);
+
+                page.questions.forEach(item => {
+                    const qContainer = document.createElement('div');
+                    qContainer.className = 'q-container';
+                    
+                    const qTitle = document.createElement('h3');
+                    qTitle.style.color = 'var(--gold)';
+                    qTitle.style.marginTop = '0';
+                    qTitle.textContent = item.title;
+                    qContainer.appendChild(qTitle);
+
+                    const wordBank = document.createElement('div');
+                    wordBank.className = 'word-bank';
+                    
+                    const shuffledWords = [...item.words].sort(() => Math.random() - 0.5);
+                    shuffledWords.forEach(word => {
+                        const wordEl = document.createElement('div');
+                        wordEl.className = 'drag-word';
+                        wordEl.draggable = true;
+                        wordEl.ondragstart = drag;
+                        wordEl.onclick = () => selectWord(wordEl);
+                        wordEl.textContent = word;
+                        wordBank.appendChild(wordEl);
+                    });
+                    qContainer.appendChild(wordBank);
+
+                    let txt = item.text;
+                    item.answers.forEach((ans, j) => {
+                        txt = txt.replace(`{${j+1}}`, `<span class='drop-zone' data-answer='${ans}' ondrop='drop(event)' ondragover='allowDrop(event)' onclick='clickZone(this)'></span>`);
+                    });
+
+                    const qText = document.createElement('p');
+                    qText.className = 'question-text';
+                    qText.innerHTML = txt;
+                    qContainer.appendChild(qText);
+
+                    contentDiv.appendChild(qContainer);
+                });
+            } else {
+                page.questions.forEach(item => {
+                    const qContainer = document.createElement('div');
+                    qContainer.className = 'q-container';
+
+                    const qText = document.createElement('p');
+                    qText.className = 'question-text';
+                    qText.innerHTML = item.q; 
+                    qContainer.appendChild(qText);
+
+                    if (item.options && item.options.length > 0) {
+                        const optionsGrid = document.createElement('div');
+                        optionsGrid.className = 'options-grid';
+                        
+                        const ansDiv = document.createElement('div');
+                        ansDiv.className = 'answer';
+                        ansDiv.innerHTML = `
+                            <div class="answer-wrapper">
+                                <p class="reason-text">💡 <b>السبب:</b> ${item.expl}</p>
+                            </div>
+                        `;
+                        
+                        item.options.forEach(opt => {
+                            const optBtn = document.createElement('button');
+                            optBtn.className = 'option-btn';
+                            optBtn.textContent = opt;
+                            
+                            optBtn.onclick = function(e) {
+                                if(this.classList.contains('disabled') || this.classList.contains('correct')) return;
+                                const siblingBtns = optionsGrid.querySelectorAll('.option-btn');
+                                
+                                siblingBtns.forEach(b => b.classList.add('disabled'));
+
+                                if(opt === item.a) {
+                                    this.classList.add('correct');
+                                    playApplause();
+                                    burstExplosion(e.clientX, e.clientY);
+                                    ansDiv.classList.add('visible'); 
+                                } else {
+                                    this.classList.add('incorrect');
+                                    siblingBtns.forEach(b => {
+                                        if(b.textContent === item.a) b.classList.add('correct');
+                                    });
+                                    ansDiv.classList.add('visible'); 
+                                }
+                            };
+                            optionsGrid.appendChild(optBtn);
+                        });
+                        qContainer.appendChild(optionsGrid);
+                        qContainer.appendChild(ansDiv);
+                    } else {
+                        const toggleBtn = document.createElement('button');
+                        toggleBtn.className = 'btn-show';
+                        toggleBtn.innerHTML = '👁️ Show Answer';
+
+                        const ansDiv = document.createElement('div');
+                        ansDiv.className = 'answer';
+                        ansDiv.innerHTML = `
+                            <div class="answer-wrapper">
+                                <p class="answer-text">Answer: <br>${item.a}</p>
+                                <p class="reason-text">💡 <b>السبب:</b> ${item.expl}</p>
+                            </div>
+                        `;
+
+                        toggleBtn.onclick = () => {
+                            ansDiv.classList.toggle('visible');
+                            toggleBtn.innerHTML = ansDiv.classList.contains('visible') 
+                                ? '🙈 Hide Answer' 
+                                : '👁️ Show Answer';
+                        };
+
+                        qContainer.appendChild(toggleBtn);
+                        qContainer.appendChild(ansDiv);
+                    }
+
+                    contentDiv.appendChild(qContainer);
+                });
+            }
+
+            tabContentsContainer.appendChild(contentDiv);
+        });
+    </script>
+</body>
+</html>

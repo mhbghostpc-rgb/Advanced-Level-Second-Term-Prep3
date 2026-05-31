@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modals of Uncertainty - Mr Moheb Mousa</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/page-guard.js"></script>
+    <script>
+        window.PageGuard.guardMainPage();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Nunito:wght@400;600;700;800;900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(-45deg, #1a1a2e, #16213e, #0f3460, #e94560);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #333;
+            min-height: 100vh;
+            margin: 0;
+            padding-bottom: 2rem;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .en-text { font-family: 'Nunito', sans-serif; }
+        
+        .cursive-name { 
+            font-family: 'Dancing Script', cursive; 
+            line-height: 1.2;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 2rem;
+        }
+        
+        .tab-btn { transition: all 0.3s ease; }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            color: #1a1a2e;
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(253, 160, 133, 0.5);
+            border-color: transparent;
+        }
+        
+        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(15px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        .option-btn {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            color: #334155;
+            transition: all 0.3s;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: #f1f5f9;
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+        }
+        .option-selected { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a; box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2); }
+        
+        .correct-ans { background: linear-gradient(135deg, #22c55e, #16a34a) !important; color: white !important; border-color: #16a34a !important; transform: scale(1.02); box-shadow: 0 4px 10px rgba(34, 197, 94, 0.3);}
+        .wrong-ans { background: linear-gradient(135deg, #ef4444, #dc2626) !important; color: white !important; border-color: #dc2626 !important;}
+        
+        .info-card { transition: all 0.3s; }
+        .info-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="flex flex-col items-center">
+
+    <audio id="clapSound" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3" preload="auto"></audio>
+
+    <div id="app-root" class="w-full max-w-6xl relative z-10 px-4 mt-8"></div>
+
+    <script>
+        // ==========================================
+        // بيانات الأسئلة الشاملة (من الملفين)
+        // ==========================================
+        const practiceData = {
+            choose: [
+                { 
+                    id: 'c1', type: `choose`, 
+                    text: `He has been practicing piano for 10 hours a day. He ... be exhausted.`, 
+                    options: [`can't`, `must`, `tends to`, `supposed to`], 
+                    answer: 1,
+                    explanation: `تم استخدام <b>(must)</b> لأننا شبه متأكدين بنسبة 100% من صحة الاستنتاج بناءً على دليل قوي (التدرب لـ 10 ساعات متواصلة)[span_2](start_span)[span_2](end_span).`
+                },
+                { 
+                    id: 'c2', type: `choose`, 
+                    text: `I'm not sure where Sarah is. She ... be at the library.`, 
+                    options: [`must`, `can't`, `might`, `is bound to`], 
+                    answer: 2,
+                    explanation: `استخدمنا <b>(might)</b> للتعبير عن احتمالية حدوث الشيء مع عدم التأكد التام منه، وهو ما تؤكده صراحةً عبارة (I'm not sure)[span_3](start_span)[span_3](end_span).`
+                },
+                { 
+                    id: 'c3', type: `choose`, 
+                    text: `It's 3:00 AM and the lights are still on in his room. He ... be sleeping.`, 
+                    options: [`must`, `can't`, `might`, `tends to`], 
+                    answer: 1,
+                    explanation: `تم استخدام <b>(can't)</b> لأننا متأكدين تقريباً بنسبة 100% أن هذا الشيء غير صحيح (استنتاج مؤكد منفي)، فمن غير المنطقي أن يكون نائماً والأضواء مضاءة في غرفته[span_4](start_span)[span_4](end_span).`
+                },
+                { 
+                    id: 'c4', type: `choose`, 
+                    text: `People ... believe everything they read on the internet.`, 
+                    options: [`bound to`, `must`, `tend to`, `can't`], 
+                    answer: 2,
+                    explanation: `تم استخدام <b>(tend to)</b> لأنها تُستخدم لوصف عادة عامة أو شيء يحدث عادةً (General habit)، وهو ميل الناس لتصديق ما يقرأونه[span_5](start_span)[span_5](end_span).`
+                },
+                { 
+                    id: 'c5', type: `choose`, 
+                    text: `The sky is very dark and cloudy. It ... rain later.`, 
+                    options: [`is supposed to`, `is bound to`, `can't`, `tends to`], 
+                    answer: 1,
+                    explanation: `تم استخدام <b>(is bound to)</b> للتعبير عن شيء محتمل جداً أو شبه حتمي الحدوث، نظراً لوجود غيوم داكنة في السماء كدليل قاطع[span_6](start_span)[span_6](end_span).`
+                },
+                { 
+                    id: 'c6', type: `choose`, 
+                    text: `You just ate a huge meal! You ... be hungry already.`, 
+                    options: [`must`, `may`, `can't`, `tend to`], 
+                    answer: 2,
+                    explanation: `استخدمنا <b>(can't)</b> كاستنتاج بالنفي القاطع، لأنه من المستحيل منطقياً أن تكون جائعاً بعد تناول وجبة ضخمة للتو[span_7](start_span)[span_7](end_span).`
+                },
+                { 
+                    id: 'c7', type: `choose`, 
+                    text: `He is one of the smartest students; he ... pass the exam easily.`, 
+                    options: [`is bound to`, `can't`, `tends to`, `may`], 
+                    answer: 0,
+                    explanation: `استخدمنا <b>(is bound to)</b> للتعبير عن الحتمية والتأكد المرتفع من قدرته على النجاح لكونه من أذكى الطلاب[span_8](start_span)[span_8](end_span).`
+                },
+                { 
+                    id: 'c8', type: `choose`, 
+                    text: `This movie is ... be the best one of the year, according to the reviews.`, 
+                    options: [`must`, `supposed to`, `can't`, `tends to`], 
+                    answer: 1,
+                    explanation: `استخدمنا <b>(supposed to)</b> لأن الجملة تتحدث عن شيء يُعتقد عموماً أو يُتوقع أن يكون صحيحاً بناءً على آراء الآخرين (reviews)[span_9](start_span)[span_9](end_span).`
+                },
+                { 
+                    id: 'c9', type: `choose`, 
+                    text: `I haven't seen them for ages. They ... moved to a different city.`, 
+                    options: [`must have`, `can't have`, `tend to`, `are bound to`], 
+                    answer: 0,
+                    explanation: `الجملة هنا استنتاج في الماضي (Past Speculation)، لذا نستخدم (Modal + have + PP). وبما أن هناك دليلاً (لم أرهم منذ زمن)، فالاستنتاج الإيجابي المؤكد هو <b>(must have)</b>[span_10](start_span)[span_10](end_span).`
+                },
+                { 
+                    id: 'c10', type: `choose`, 
+                    text: `Cats ... sleep for many hours during the day.`, 
+                    options: [`are bound to`, `are supposed to`, `tend to`, `must have`], 
+                    answer: 2,
+                    explanation: `نستخدم <b>(tend to)</b> هنا لوصف عادة طبيعية وسلوك غريزي معتاد تقوم به القطط[span_11](start_span)[span_11](end_span).`
+                },
+                { 
+                    id: 'c11', type: `choose`, 
+                    text: `She didn't answer her phone. She ... been in a meeting.`, 
+                    options: [`must have`, `can't have`, `is supposed to`, `tends to`], 
+                    answer: 0,
+                    explanation: `الاستنتاج هنا في الماضي (عدم الرد على الهاتف)، لذلك نستخدم <b>(must have + PP)</b> للتعبير عن التأكد الشديد في الماضي بأنها كانت في اجتماع[span_12](start_span)[span_12](end_span).`
+                },
+                { 
+                    id: 'c12', type: `choose`, 
+                    text: `It's impossible that you saw Mark in London today. He's in New York! You ... seen him.`, 
+                    options: [`must have`, `can't have`, `might have`, `tend to`], 
+                    answer: 1,
+                    explanation: `وجود الشخص في نيويورك يمنع منعاً باتاً رؤيته في لندن، لذا نستخدم <b>(can't have + PP)</b> للتعبير عن استنتاج منفي قاطع في الماضي[span_13](start_span)[span_13](end_span).`
+                },
+                { 
+                    id: 'c13', type: `choose`, 
+                    text: `If you study hard, you ... improve your grades.`, 
+                    options: [`are bound to`, `can't`, `must have`, `supposed to`], 
+                    answer: 0,
+                    explanation: `المذاكرة بجد تجعل تحسن الدرجات أمراً حتمياً ومؤكداً للمستقبل، لذا تُعد <b>(are bound to)</b> هي الإجابة الأنسب[span_14](start_span)[span_14](end_span).`
+                },
+                { 
+                    id: 'c14', type: `choose`, 
+                    text: `The teacher ... be happy with your performance; you got 100%!`, 
+                    options: [`may`, `must`, `can't`, `tends to`], 
+                    answer: 1,
+                    explanation: `الحصول على الدرجة النهائية (100%) هو دليل مؤكد بنسبة 100% أن المعلم سيكون سعيداً، لذلك نستخدم <b>(must)</b>[span_15](start_span)[span_15](end_span).`
+                },
+                { 
+                    id: 'c15', type: `choose`, 
+                    text: `It's a very popular restaurant, so it ... be crowded tonight.`, 
+                    options: [`can't`, `is bound to`, `tends to`, `supposed to`], 
+                    answer: 1,
+                    explanation: `كون المطعم مشهوراً وشعبياً يجعل من المحتمل جداً وحتمياً أن يكون مزدحماً، لذا <b>(is bound to)</b> هي الأدق[span_16](start_span)[span_16](end_span).`
+                },
+                { 
+                    id: 'c16', type: `choose`, 
+                    text: `I ... have left my keys at the office, but I'm not entirely certain.`, 
+                    options: [`must`, `can't`, `may`, `am bound to`], 
+                    answer: 2,
+                    explanation: `عبارة (not entirely certain) تدل بوضوح على عدم التأكد التام، ولذا نستخدم <b>(may)</b> للتعبير عن مجرد الاحتمالية[span_17](start_span)[span_17](end_span).`
+                },
+                { 
+                    id: 'c17', type: `choose`, 
+                    text: `Exercise ... make people feel more energetic.`, 
+                    options: [`is supposed to`, `tends to`, `can't`, `must have`], 
+                    answer: 1,
+                    explanation: `نستخدم <b>(tends to)</b> لأنها تعبر عن عادة أو حقيقة شبه ثابتة بأن الرياضة تميل لأن تمنح الناس طاقة ونشاطاً[span_18](start_span)[span_18](end_span).`
+                },
+                { 
+                    id: 'c18', type: `choose`, 
+                    text: `He ... be the thief; he was with me the whole time.`, 
+                    options: [`can't`, `must`, `might`, `is bound to`], 
+                    answer: 0,
+                    explanation: `كون الشخص معك طوال الوقت يوفر دليل قاطع يبرئه، لذلك نستخدم <b>(can't)</b> للتعبير عن استنتاج مؤكد ومنفي بنسبة 100%[span_19](start_span)[span_19](end_span).`
+                },
+                { 
+                    id: 'c19', type: `choose`, 
+                    text: `They have been traveling for 20 hours. They ... be very tired.`, 
+                    options: [`can't`, `might`, `must`, `tend to`], 
+                    answer: 2,
+                    explanation: `السفر لمدة 20 ساعة يُعد دليلاً دامغاً على الشعور بالتعب، لذا نستنتج الإثبات باستخدام <b>(must)</b>[span_20](start_span)[span_20](end_span).`
+                },
+                { 
+                    id: 'c20', type: `choose`, 
+                    text: `This old bridge is ... be dangerous in high winds.`, 
+                    options: [`must`, `bound to`, `supposed to`, `can't`], 
+                    answer: 2,
+                    explanation: `نستخدم <b>(supposed to)</b> هنا للإشارة إلى شيء يُعتقد عموماً أو متوقع بشدة أن يكون خطيراً حسب آراء وتجارب الناس[span_21](start_span)[span_21](end_span).`
+                },
+                { 
+                    id: 'c21', type: `choose`, 
+                    text: `There are dark clouds in the sky. It ... rain at any time.`, 
+                    options: [`might`, `is bound to`, `tends to`, `is supposed to`], 
+                    answer: 1,
+                    explanation: `الغيوم الداكنة توفر دليلاً مرئياً يجعلنا متأكدين تماماً وحتماً من سقوط المطر، لذلك <b>(is bound to)</b> هي الإجابة الصحيحة[span_22](start_span)[span_22](end_span).`
+                },
+                { 
+                    id: 'c22', type: `choose`, 
+                    text: `We ... respect thoughtful and intelligent people.`, 
+                    options: [`seem`, `tend to`, `are supposed to`, `bound to`], 
+                    answer: 1,
+                    explanation: `نستخدم <b>(tend to)</b> للتعبير عن الاتجاه أو العادة البشرية الشائعة في احترام الأشخاص الأذكياء[span_23](start_span)[span_23](end_span).`
+                },
+                { 
+                    id: 'c23', type: `choose`, 
+                    text: `Oh, you are at home! You are ... be at work now.`, 
+                    options: [`bound to`, `supposed to`, `might`, `seem to`], 
+                    answer: 1,
+                    explanation: `تم استخدام <b>(supposed to)</b> للتعبير عن الاعتقاد الشائع أو ما هو (واجب ومفترض) حدوثه، ألا وهو التواجد في العمل في هذا الوقت[span_24](start_span)[span_24](end_span).`
+                },
+                { 
+                    id: 'c24', type: `choose`, 
+                    text: `If you study for 10 hours a day, you are ... pass the exam.`, 
+                    options: [`bound to`, `might`, `tend to`, `seem to`], 
+                    answer: 0,
+                    explanation: `الدراسة لـ 10 ساعات تجعل من النجاح أمراً مؤكداً وحتمياً، وتُستخدم <b>(bound to)</b> للتعبير عن التأكد التام[span_25](start_span)[span_25](end_span).`
+                },
+                { 
+                    id: 'c25', type: `choose`, 
+                    text: `Success ... be easier if you come from a culture of hard work.`, 
+                    options: [`seems to`, `is supposed to`, `bound to`, `may`], 
+                    answer: 0,
+                    explanation: `استخدمنا <b>(seems to)</b> لأنها تُستخدم للتعبير عن الظن أو الانطباع أو ما يبدو ظاهرياً كأنه حقيقة[span_26](start_span)[span_26](end_span).`
+                },
+                { 
+                    id: 'c26', type: `choose`, 
+                    text: `We ... assume that all famous people are happy, but they aren't.`, 
+                    options: [`tend to`, `are bound to`, `supposed to`, `may`], 
+                    answer: 0,
+                    explanation: `استخدمنا <b>(tend to)</b> للتعبير عن العادة البشرية في الافتراض والميل نحو تصديق شيء قد لا يكون بالضرورة صحيحاً[span_27](start_span)[span_27](end_span).`
+                }
+            ],
+            rewrite: [
+                { 
+                    id: 'r1', type: `rewrite`, 
+                    text: `Perhaps he's got a musical talent. (may)`, 
+                    correctAnswer: `He may have a musical talent.`,
+                    explanation: `<b>خطوات الحل:</b> <br>1. نحذف الكلمة الدالة على الشك (Perhaps). <br>2. نبدأ الجملة بالفاعل (He). <br>3. نضع الفعل المساعد (may) الذي يعبر عن الاحتمالية[span_28](start_span)[span_28](end_span) مباشرة بعد الفاعل. <br>4. نرد الفعل (has got) إلى شكله المصدري الأساسي وهو (have).`
+                },
+                { 
+                    id: 'r2', type: `rewrite`, 
+                    text: `I don't believe they failed the exam. (can't)`, 
+                    correctAnswer: `They can't have failed the exam.`,
+                    explanation: `<b>خطوات الحل:</b> <br>1. نحذف عبارة النفي والاستبعاد (I don't believe). <br>2. بما أن الاستنتاج عن شيء في الماضي (failed)، نطبق قاعدة (Modal + have + PP)[span_29](start_span)[span_29](end_span). <br>3. نبدأ بالفاعل (They) ثم الأداة التي تنفي الشيء بقوة (can't have) ونضع الفعل في التصريف الثالث (failed).`
+                },
+                { 
+                    id: 'r3', type: `rewrite`, 
+                    text: `He is most probably working now. (bound)`, 
+                    correctAnswer: `He is bound to be working now.`,
+                    explanation: `<b>خطوات الحل:</b> <br>1. نحذف العبارة الدالة على الاحتمالية العالية (most probably). <br>2. نستبدلها بتركيبة (be bound to) التي تعطي نفس معنى الحتمية[span_30](start_span)[span_30](end_span). <br>3. نضع الفاعل (He) يليه (is bound to) ثم نرد فعل الكينونة إلى المصدر (be).`
+                },
+                { 
+                    id: 'r4', type: `rewrite`, 
+                    text: `I think they enjoy studying. (seem)`, 
+                    correctAnswer: `They seem to enjoy studying.`,
+                    explanation: `<b>خطوات الحل:</b> <br>1. نحذف عبارة الرأي الشخصي (I think). <br>2. نبدأ الجملة بالفاعل المقصود (They). <br>3. نضع الفعل (seem) متبوعاً بحرف الجر (to) لوصف الانطباع الظاهري[span_31](start_span)[span_31](end_span). <br>4. نضع الفعل الأساسي كما هو في المصدر (enjoy).`
+                },
+                { 
+                    id: 'r5', type: `rewrite`, 
+                    text: `Everybody says that he is the best student at his college. (supposed)`, 
+                    correctAnswer: `He is supposed to be the best student at his college.`,
+                    explanation: `<b>خطوات الحل:</b> <br>1. نحذف عبارة الاعتقاد العام (Everybody says that). <br>2. نبدأ بالفاعل العائد عليه القول وهو (He). <br>3. نستخدم تركيبة (is supposed to) للتعبير عما يُعتقد عموماً[span_32](start_span)[span_32](end_span). <br>4. نحول الفعل (is) إلى مصدره (be).`
+                },
+                { 
+                    id: 'r6', type: `rewrite`, 
+                    text: `Asian kids study more than European schoolchildren. (tend)`, 
+                    correctAnswer: `Asian kids tend to study more than European schoolchildren.`,
+                    explanation: `<b>خطوات الحل:</b> <br>1. الجملة تصف العادة العامة[span_33](start_span)[span_33](end_span) للأطفال الآسيويين. <br>2. نُبقي الفاعل (Asian kids) في البداية. <br>3. نضع (tend to) قبل الفعل الأساسي للإشارة إلى هذا الميل والاعتياد. <br>4. نضع الفعل (study) في المصدر كما هو.`
+                },
+                { 
+                    id: 'r7', type: `rewrite`, 
+                    text: `I'm certain he received a lot of support from his family. (must)`, 
+                    correctAnswer: `He must have received a lot of support from his family.`,
+                    explanation: `<b>خطوات الحل:</b> <br>1. نحذف عبارة اليقين (I'm certain). <br>2. لأن الحدث وقع في الماضي (received)، نستخدم صيغة (Modal + have + PP)[span_34](start_span)[span_34](end_span). <br>3. نبدأ بالفاعل (He) يليه (must have) ثم التصريف الثالث (received).`
+                },
+                { 
+                    id: 'r8', type: `rewrite`, 
+                    text: `Successful people are confident. (seem)`, 
+                    correctAnswer: `Successful people seem to be confident.`,
+                    explanation: `<b>خطوات الحل:</b> <br>1. المطلوب تحويل الجملة من حقيقة تقريرية إلى انطباع ظاهري[span_35](start_span)[span_35](end_span). <br>2. نبدأ بالفاعل (Successful people). <br>3. نضع التركيبة (seem to). <br>4. نرد فعل الكينونة (are) إلى مصدره الأصلي وهو (be).`
+                },
+                { 
+                    id: 'r9', type: `rewrite`, 
+                    text: `Children spend a lot of time doing things they love. (tend)`, 
+                    correctAnswer: `Children tend to spend a lot of time doing things they love.`,
+                    explanation: `<b>خطوات الحل:</b> <br>1. نُبقي الفاعل (Children) في بداية الجملة. <br>2. نُدخل عبارة (tend to) للتعبير عن العادة الغريزية والميل الطبيعي[span_36](start_span)[span_36](end_span). <br>3. نضع الفعل الرئيسي (spend) في صيغة المصدر بعد (to).`
+                },
+                { 
+                    id: 'r10', type: `rewrite`, 
+                    text: `Good students study hard. (bound)`, 
+                    correctAnswer: `Good students are bound to study hard.`,
+                    explanation: `<b>خطوات الحل:</b> <br>1. نستخدم (bound to) للتعبير عن الأمر الشائع والحتمي المترتب على صفة الطالب الجيد[span_37](start_span)[span_37](end_span). <br>2. الفاعل الجمع (Good students) يأخذ (are). <br>3. نضيف التركيبة (bound to) ويليها الفعل الرئيسي في المصدر (study).`
+                }
+            ],
+            correct: [
+                { 
+                    id: 'co1', type: `correct`, 
+                    text: `Child prodigies often become obsessed (at) their special talents.`, 
+                    correctAnswer: `with`,
+                    explanation: `<b>سبب التصحيح:</b> في قواعد اللغة الإنجليزية، الصفة (obsessed) وتعني "مهووس بـ" تأتي دائماً مصحوبة بحرف الجر <b>(with)</b> وهذا من الثوابت اللغوية (Adjective + Preposition)[span_38](start_span)[span_38](end_span).`
+                },
+                { 
+                    id: 'co2', type: `correct`, 
+                    text: `To be successful, you usually have to (do) many sacrifices.`, 
+                    correctAnswer: `make`,
+                    explanation: `<b>سبب التصحيح:</b> بناءً على المتلازمات اللفظية (Collocations)، فإن الكلمة (sacrifices) والتي تعني "تضحيات" ترتبط حصراً بالفعل <b>(make)</b> ليصبح المعنى "يُقدم تضحيات[span_39](start_span)"[span_39](end_span).`
+                },
+                { 
+                    id: 'co3', type: `correct`, 
+                    text: `Although she isn't my favorite, she (do) have a great voice.`, 
+                    correctAnswer: `does`,
+                    explanation: `<b>سبب التصحيح:</b> وفقاً لقاعدة التوكيد (Emphatic do)، نستخدم الفعل المساعد حسب الفاعل. وبما أن الفاعل (she) مفرد غائب في زمن المضارع، يجب استخدام <b>(does)</b> بدلاً من (do) للتأكيد قبل الفعل المصدري (have)[span_40](start_span)[span_40](end_span).`
+                },
+                { 
+                    id: 'co4', type: `correct`, 
+                    text: `I didn't go to the party, but I (do) go to the cinema last night.`, 
+                    correctAnswer: `did`,
+                    explanation: `<b>سبب التصحيح:</b> الجملة تتحدث عن فعل وقع في الماضي بدلالة (last night). لغرض التأكيد (Emphatic)، يجب استخدام الفعل المساعد في الماضي وهو <b>(did)</b> قبل الفعل المصدري (go)[span_41](start_span)[span_41](end_span).`
+                }
+            ]
+        };
+        // ==========================================
+        // App State
+        // ==========================================
+        let state = {
+            activeTab: 'learn', 
+            practiceSubTab: 'choose', 
+            currentQuestionIndex: 0, 
+            practiceAnswers: {}, 
+            practiceShowAnswer: false
+        };
+
+        // ==========================================
+        // Handlers
+        // ==========================================
+        
+        // دالة تنظيف الشرح من أي وسوم غريبة أو نصوص مولدة بالخطأ
+        function cleanExplanationText(text) {
+            if (!text) return '';
+            return text
+                // يزيل أي نصوص مثل [span_12](start_span) أو (end_span)
+                .replace(/\[span_\d+\]\([^)]+\)/g, '')
+                // يزيل أي وسوم HTML تخص cite أو span تحسباً لوجودها
+                .replace(/<\/?(cite|span)[^>]*>/gi, '');
+        }
+
+        function setTab(tab) {
+            state.activeTab = tab;
+            render();
+        }
+
+        function setPracticeSubTab(subTab) {
+            state.practiceSubTab = subTab;
+            state.currentQuestionIndex = 0;
+            state.practiceAnswers = {};
+            state.practiceShowAnswer = false; 
+            render();
+        }
+
+        function playSound() {
+            const audio = document.getElementById('clapSound');
+            if (audio) {
+                audio.currentTime = 0;
+                audio.play().catch(e => console.log("Audio prevented"));
+            }
+        }
+
+        // ---------- Practice Logic ----------
+        function updateAnswer(qId, value) {
+            if (state.practiceShowAnswer) return;
+            state.practiceAnswers[qId] = value;
+            render();
+        }
+
+        function checkSingleAnswer() {
+            const currentQuestions = practiceData[state.practiceSubTab];
+            const q = currentQuestions[state.currentQuestionIndex];
+
+            // تحقق من الإجابة في حالة الاختيارات (Choose) فقط
+            if (q.type === 'choose') {
+                const ans = state.practiceAnswers[q.id];
+                if (ans === undefined || ans === null) {
+                    alert("Please select an answer first! 💡\nرجاءً قم باختيار إجابة أولاً!");
+                    return;
+                }
+                
+                state.practiceShowAnswer = true;
+                
+                if (ans === q.answer) {
+                    playSound();
+                    confetti({ particleCount: 150, spread: 70, origin: { y: 0.5 } });
+                }
+            } else {
+                // في حالة (Rewrite أو Correct) لا حاجة للإدخال، فقط نعرض الإجابة
+                state.practiceShowAnswer = true;
+            }
+
+            render();
+        }
+
+        function nextQuestion() {
+            state.currentQuestionIndex++;
+            state.practiceShowAnswer = false;
+            render();
+        }
+
+        function retryPractice() {
+            state.currentQuestionIndex = 0;
+            state.practiceAnswers = {};
+            state.practiceShowAnswer = false;
+            render();
+        }
+
+        // ==========================================
+        // Render Functions
+        // ==========================================
+        function renderHeader() {
+            return `
+                <header class="text-center mb-8 fade-in">
+                    <div class="inline-block bg-white/10 backdrop-blur-md px-10 py-5 rounded-[3rem] mb-4 shadow-2xl border border-white/20">
+                        <div class="flex items-center justify-center gap-4">
+                            <span class="text-4xl md:text-5xl">👑</span>
+                            <div class="flex flex-col items-center justify-center pt-2">
+                                <span class="cursive-name text-yellow-400 text-5xl md:text-7xl drop-shadow-[0_0_15px_rgba(253,224,71,0.6)] flex items-center gap-3">Mr Moheb Mousa</span>
+                                <span class="cursive-name text-white text-3xl md:text-4xl mt-1 drop-shadow-md tracking-wider flex items-center gap-2">📞 01200621226</span>
+                            </div>
+                            <span class="text-4xl md:text-5xl">👑</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-col items-center">
+                        <p class="text-yellow-400 bg-black/20 inline-flex items-center gap-2 px-5 py-1.5 rounded-full text-sm font-bold mb-2 shadow-sm">
+                            💡 Think like a distinguished student
+                        </p>
+                        <h2 class="text-white text-2xl md:text-3xl font-black drop-shadow-lg en-text mt-1 tracking-wide">
+                            Modals of Uncertainty & Deduction
+                        </h2>
+                    </div>
+                </header>
+                
+                <div class="flex flex-wrap justify-center gap-4 mb-8 fade-in" dir="ltr">
+                    <button onclick="setTab('learn')" class="px-6 py-3 rounded-full font-bold text-lg border-2 border-white/50 text-white ${state.activeTab === 'learn' ? 'active' : 'bg-white/10 hover:bg-white/20'} tab-btn en-text flex items-center gap-2">📚 Let's Learn</button>
+                    <button onclick="setTab('examples')" class="px-6 py-3 rounded-full font-bold text-lg border-2 border-white/50 text-white ${state.activeTab === 'examples' ? 'active' : 'bg-white/10 hover:bg-white/20'} tab-btn en-text flex items-center gap-2">💡 Examples</button>
+                    <button onclick="setTab('practice')" class="px-6 py-3 rounded-full font-bold text-lg border-2 border-white/50 text-white ${state.activeTab === 'practice' ? 'active' : 'bg-white/10 hover:bg-white/20'} tab-btn en-text flex items-center gap-2">🎯 Let's Practice</button>
+                </div>
+            `;
+        }
+
+        function renderLearn() {
+            return `
+                <div class="fade-in space-y-10">
+                    <div class="text-center mb-10">
+                        <h2 class="text-3xl md:text-4xl font-black text-gray-800 inline-block bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent en-text">
+                            Grammar: Modals of Uncertainty
+                        </h2>
+                        <p class="text-gray-500 font-bold mt-3 text-lg" dir="rtl">
+                            تُستخدم هذه الأفعال للتعبير عن مدى يقيننا أو عدم يقيننا بشأن حقيقة أو موقف، بناءً على حجم الأدلة التي نمتلكها.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" dir="ltr">
+                        <div class="info-card bg-gradient-to-br from-green-50 to-emerald-100 p-6 rounded-3xl border-2 border-green-200">
+                            <div class="flex items-center gap-3 mb-4">
+                                <span class="text-4xl drop-shadow-md">🎯</span>
+                                <div>
+                                    <h3 class="text-2xl font-black text-green-800 en-text">Must</h3>
+                                    <span class="text-xs font-bold text-white bg-green-600 px-2 py-1 rounded-full uppercase tracking-wider">Very High Certainty</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-700 font-semibold text-lg en-text leading-relaxed">
+                                Used when we are almost 100% sure something is true based on evidence.
+                            </p>
+                        </div>
+                        <div class="info-card bg-gradient-to-br from-red-50 to-rose-100 p-6 rounded-3xl border-2 border-red-200">
+                            <div class="flex items-center gap-3 mb-4">
+                                <span class="text-4xl drop-shadow-md">🚫</span>
+                                <div>
+                                    <h3 class="text-2xl font-black text-red-800 en-text">Can't</h3>
+                                    <span class="text-xs font-bold text-white bg-red-600 px-2 py-1 rounded-full uppercase tracking-wider">Very High (Negative)</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-700 font-semibold text-lg en-text leading-relaxed">
+                                Used when we are almost 100% sure something is not true.
+                            </p>
+                        </div>
+                        <div class="info-card bg-gradient-to-br from-blue-50 to-cyan-100 p-6 rounded-3xl border-2 border-blue-200">
+                            <div class="flex items-center gap-3 mb-4">
+                                <span class="text-4xl drop-shadow-md">🔗</span>
+                                <div>
+                                    <h3 class="text-2xl font-black text-blue-800 en-text">Bound to</h3>
+                                    <span class="text-xs font-bold text-white bg-blue-600 px-2 py-1 rounded-full uppercase tracking-wider">High Certainty</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-700 font-semibold text-lg en-text leading-relaxed">
+                                Used to say something is very likely or certain to happen or be true.
+                            </p>
+                        </div>
+                        <div class="info-card bg-gradient-to-br from-purple-50 to-fuchsia-100 p-6 rounded-3xl border-2 border-purple-200">
+                            <div class="flex items-center gap-3 mb-4">
+                                <span class="text-4xl drop-shadow-md">💭</span>
+                                <div>
+                                    <h3 class="text-2xl font-black text-purple-800 en-text">Supposed to</h3>
+                                    <span class="text-xs font-bold text-white bg-purple-600 px-2 py-1 rounded-full uppercase tracking-wider">Medium Certainty</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-700 font-semibold text-lg en-text leading-relaxed">
+                                Used to talk about what is generally believed or expected, though it might not be true.
+                            </p>
+                        </div>
+                        <div class="info-card bg-gradient-to-br from-yellow-50 to-amber-100 p-6 rounded-3xl border-2 border-yellow-200">
+                            <div class="flex items-center gap-3 mb-4">
+                                <span class="text-4xl drop-shadow-md">🤔</span>
+                                <div>
+                                    <h3 class="text-2xl font-black text-yellow-800 en-text">May / Might</h3>
+                                    <span class="text-xs font-bold text-white bg-yellow-600 px-2 py-1 rounded-full uppercase tracking-wider">Low/Medium</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-700 font-semibold text-lg en-text leading-relaxed">
+                                Used when something is possible, but we aren't completely sure.
+                            </p>
+                        </div>
+                        <div class="info-card bg-gradient-to-br from-orange-50 to-orange-100 p-6 rounded-3xl border-2 border-orange-200">
+                            <div class="flex items-center gap-3 mb-4">
+                                <span class="text-4xl drop-shadow-md">🔄</span>
+                                <div>
+                                    <h3 class="text-xl font-black text-orange-800 en-text">Tend to / Seem</h3>
+                                    <span class="text-xs font-bold text-white bg-orange-600 px-2 py-1 rounded-full uppercase tracking-wider">Habits / Impression</span>
+                                </div>
+                            </div>
+                            <div class="text-gray-700 font-semibold text-md en-text leading-snug space-y-2">
+                                <p><b>Tend to:</b> General habit or something that usually happens.</p>
+                                <p><b>Seem/Appear:</b> Describe an impression or how something looks.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 bg-white p-8 rounded-3xl border-2 border-gray-100 shadow-sm relative overflow-hidden" dir="ltr">
+                        <div class="absolute top-0 left-0 w-2 h-full bg-indigo-500"></div>
+                        <h3 class="text-2xl font-black text-indigo-800 mb-6 en-text border-b-2 border-indigo-100 pb-2 inline-flex items-center gap-2">Key Usage Tips & Collocations 🔑</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <ul class="space-y-4">
+                                <li class="flex items-start gap-3">
+                                    <span class="bg-indigo-100 text-indigo-600 p-1 rounded-lg">📌</span>
+                                    <div>
+                                        <p class="font-bold text-gray-800 en-text">Present Speculation:</p>
+                                        <p class="text-gray-600 en-text">Modal + base verb.</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="bg-indigo-100 text-indigo-600 p-1 rounded-lg">⏳</span>
+                                    <div>
+                                        <p class="font-bold text-gray-800 en-text">Past Speculation:</p>
+                                        <p class="text-gray-600 en-text">Modal + have + past participle.</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="bg-indigo-100 text-indigo-600 p-1 rounded-lg">🗣️</span>
+                                    <div>
+                                        <p class="font-bold text-gray-800 en-text">Emphatic verbs:</p>
+                                        <p class="text-gray-600 en-text">Use (do/does/did) to emphasize.</p>
+                                    </div>
+                                </li>
+                            </ul>
+                            <ul class="space-y-4">
+                                <li class="flex items-start gap-3">
+                                    <span class="bg-purple-100 text-purple-600 p-1 rounded-lg">🔗</span>
+                                    <div>
+                                        <p class="font-bold text-gray-800 en-text">Collocations:</p>
+                                        <p class="text-gray-600 en-text">"make sacrifices" (Not do).</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="bg-purple-100 text-purple-600 p-1 rounded-lg">🧩</span>
+                                    <div>
+                                        <p class="font-bold text-gray-800 en-text">Adjective + Preposition:</p>
+                                        <p class="text-gray-600 en-text">"obsessed with".</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderExamples() {
+            const examples = [
+                { q: `He must have spent ten years composing concertos.`, type: `Must`, expl: `Very High Certainty based on evidence.`, color: `green` },
+                { q: `All successful people are bound to have some natural gifts.`, type: `Bound to`, expl: `High Certainty / very likely.`, color: `blue` },
+                { q: `Japanese cars are supposed to be the best in the world.`, type: `Supposed to`, expl: `Medium Certainty / generally believed.`, color: `purple` },
+                { q: `He may have got musical talent.`, type: `May`, expl: `Low-Medium Certainty / possible but not sure.`, color: `yellow` },
+                { q: `I don't believe they failed... They can't have failed.`, type: `Can't`, expl: `Very High Negative Certainty / 100% sure not true.`, color: `red` },
+                { q: `Success seems to be easier if you come from a culture...`, type: `Seem`, expl: `Describes an impression.`, color: `orange` },
+                { q: `We tend to assume that people owe their success to genius.`, type: `Tend to`, expl: `Describes a general habit.`, color: `teal` }
+            ];
+
+            return `
+                <div class="fade-in max-w-4xl mx-auto space-y-8" dir="ltr">
+                    <div class="text-center mb-8 border-b-2 border-gray-100 pb-4">
+                        <h2 class="text-3xl font-black text-gray-800 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent en-text inline-flex items-center gap-2">
+                            Solved Examples 💡
+                        </h2>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        ${examples.map((item, idx) => `
+                            <div class="bg-white p-6 flex flex-col md:flex-row gap-5 items-center border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow group">
+                                <div class="bg-${item.color}-100 text-${item.color}-700 w-14 h-14 rounded-2xl flex items-center justify-center font-black shrink-0 text-xl shadow-inner border border-${item.color}-200">
+                                    ${idx + 1}
+                                </div>
+                                <div class="flex-1">
+                                    <p class="en-text font-bold text-xl text-gray-800 mb-2">${item.q}</p>
+                                    <div class="flex flex-wrap items-center gap-3">
+                                        <span class="bg-${item.color}-600 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">${item.type}</span>
+                                        <span class="text-gray-600 font-semibold en-text text-sm bg-gray-50 px-3 py-1 rounded-lg border border-gray-100 flex items-center gap-1">✨ Meaning: ${item.expl}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSinglePracticeCard(q, idx, totalCount) {
+            let html = `
+                <div class="bg-white p-6 md:p-10 rounded-3xl border border-gray-200 shadow-xl relative fade-in" key="${q.id}">
+                    <div class="absolute -left-4 -top-4 bg-gradient-to-br from-indigo-500 to-purple-600 text-white w-12 h-12 rounded-full flex items-center justify-center font-black text-xl shadow-lg border-4 border-white">
+                        ${idx + 1}
+                    </div>
+                    
+                    <div class="flex justify-between items-start mb-8 mt-2">
+                        <h4 class="text-2xl font-bold text-gray-800 en-text leading-relaxed flex-1">${q.text}</h4>
+                    </div>
+            `;
+
+            if (q.type === 'choose') {
+                // قسم (Choose): يظهر بأزرار الاختيار المعتادة
+                html += `<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">`;
+                q.options.forEach((opt, oIdx) => {
+                    let btnClass = "option-btn py-4 px-6 rounded-xl font-bold text-lg en-text ";
+                    const isSelected = state.practiceAnswers[q.id] === oIdx;
+                    
+                    if (!state.practiceShowAnswer) {
+                        if (isSelected) btnClass += "option-selected transform scale-[1.02]";
+                    } else {
+                        if (oIdx === q.answer) btnClass += "correct-ans";
+                        else if (isSelected) btnClass += "wrong-ans";
+                        else btnClass += "opacity-50 bg-gray-100 text-gray-400";
+                    }
+
+                    html += `<button ${state.practiceShowAnswer ? 'disabled' : ''} onclick="updateAnswer('${q.id}', ${oIdx})" class="${btnClass}">${opt}</button>`;
+                });
+                html += `</div>`;
+            } else {
+                // قسم (Rewrite) و (Correct): إظهار الإجابة فقط بدون مربع كتابة
+                if (state.practiceShowAnswer) {
+                    html += `
+                        <div class="mt-4 p-6 rounded-2xl bg-green-50 border border-green-200 fade-in flex items-center gap-4">
+                            <span class="text-3xl">✅</span>
+                            <div>
+                                <p class="text-green-800 text-sm font-bold uppercase tracking-wide mb-1">Correct Answer</p>
+                                <p class="text-green-700 font-black en-text text-xl">${q.correctAnswer}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            // قسم الشرح الاحترافي يظهر بعد الإجابة (مطبقاً عليه التنظيف)
+            if (state.practiceShowAnswer && q.explanation) {
+                const cleanedExplanation = cleanExplanationText(q.explanation);
+                html += `
+                    <div class="mt-6 p-6 rounded-2xl bg-blue-50 border-l-4 border-blue-500 shadow-sm fade-in" dir="rtl">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="bg-blue-100 text-blue-700 p-1.5 rounded-lg text-lg">💡</span>
+                            <p class="text-blue-800 text-lg font-black">الشرح والتوضيح (Explanation)</p>
+                        </div>
+                        <p class="text-blue-900 font-semibold text-lg leading-relaxed">${cleanedExplanation}</p>
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            return html;
+        }
+
+        function renderPractice() {
+            const currentQuestions = practiceData[state.practiceSubTab];
+            const currentQ = currentQuestions[state.currentQuestionIndex];
+            const totalCount = currentQuestions.length;
+            const isLastQuestion = state.currentQuestionIndex === totalCount - 1;
+            
+            // تحديد النص الخاص بالزر بناءً على نوع السؤال
+            const buttonText = currentQ.type === 'choose' ? 'Check Answer' : 'Show Answer';
+            
+            let html = `
+                <div class="fade-in max-w-4xl mx-auto" dir="ltr">
+                    
+                    <!-- Practice Sub-Tabs -->
+                    <div class="flex flex-wrap justify-center gap-3 mb-8">
+                        <button onclick="setPracticeSubTab('choose')" class="px-6 py-3 rounded-xl font-bold border-2 transition-all flex items-center gap-2 ${state.practiceSubTab === 'choose' ? 'bg-blue-600 text-white border-blue-600 shadow-lg transform scale-105' : 'bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200'}">
+                            🎯 Choose
+                        </button>
+                        <button onclick="setPracticeSubTab('rewrite')" class="px-6 py-3 rounded-xl font-bold border-2 transition-all flex items-center gap-2 ${state.practiceSubTab === 'rewrite' ? 'bg-blue-600 text-white border-blue-600 shadow-lg transform scale-105' : 'bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200'}">
+                            ✍️ Rewrite
+                        </button>
+                        <button onclick="setPracticeSubTab('correct')" class="px-6 py-3 rounded-xl font-bold border-2 transition-all flex items-center gap-2 ${state.practiceSubTab === 'correct' ? 'bg-blue-600 text-white border-blue-600 shadow-lg transform scale-105' : 'bg-gray-100 text-gray-600 border-gray-200 hover:bg-gray-200'}">
+                            ✨ Correct
+                        </button>
+                    </div>
+
+                    <!-- مؤشر التقدم والتوجيه -->
+                    <div class="mb-8 flex flex-col md:flex-row items-center justify-between bg-white/60 backdrop-blur px-6 py-4 rounded-2xl border border-white gap-4">
+                        <h3 class="text-xl md:text-2xl font-black text-gray-800 en-text capitalize flex items-center gap-2">
+                            ${state.practiceSubTab} Practice
+                        </h3>
+                        <!-- عداد الأسئلة -->
+                        <div class="bg-indigo-100 text-indigo-800 text-sm md:text-base font-bold px-5 py-2 rounded-xl border border-indigo-200 flex items-center gap-2 shadow-inner">
+                            <span>Question</span>
+                            <span class="bg-indigo-600 text-white px-2 py-0.5 rounded-md">${state.currentQuestionIndex + 1}</span>
+                            <span>of ${totalCount}</span>
+                        </div>
+                    </div>
+
+                    <!-- مساحة عرض كارت السؤال -->
+                    <div class="space-y-8">
+                        ${renderSinglePracticeCard(currentQ, state.currentQuestionIndex, totalCount)}
+                    </div>
+                    
+                    <!-- الأزرار السفلية الديناميكية -->
+                    <div class="mt-12 flex justify-center gap-4 fade-in">
+                        ${!state.practiceShowAnswer 
+                            ? `<button onclick="checkSingleAnswer()" class="px-12 py-4 rounded-full font-black text-xl transition-all text-white bg-blue-600 hover:bg-blue-700 hover:scale-105 shadow-xl en-text flex items-center gap-3">
+                                <span>${buttonText}</span> <span class="text-2xl">👁️</span>
+                               </button>`
+                            : (!isLastQuestion 
+                                ? `<button onclick="nextQuestion()" class="px-12 py-4 rounded-full font-black text-xl transition-all text-white bg-green-600 hover:bg-green-700 hover:scale-105 shadow-xl en-text flex items-center gap-3 animate-pulse">
+                                    <span>Next Question</span> <span class="text-2xl">➡️</span>
+                                   </button>`
+                                : `<button onclick="retryPractice()" class="px-12 py-4 rounded-full font-black text-xl transition-all text-gray-800 bg-yellow-400 hover:bg-yellow-500 hover:scale-105 shadow-xl en-text flex items-center gap-3">
+                                    <span>Finish / Try Again</span> <span class="text-2xl">🔄</span>
+                                   </button>`
+                            )
+                        }
+                    </div>
+                </div>
+            `;
+            return html;
+        }
+
+        function render() {
+            const root = document.getElementById('app-root');
+            let content = renderHeader() + `<div class="glass-card p-4 md:p-10 min-h-[600px]">`;
+            
+            if (state.activeTab === 'learn') content += renderLearn();
+            else if (state.activeTab === 'examples') content += renderExamples();
+            else if (state.activeTab === 'practice') content += renderPractice();
+            
+            content += `</div>`;
+            root.innerHTML = content;
+        }
+
+        // Initialize App
+        document.addEventListener("DOMContentLoaded", () => {
+            render();
+        });
+    </script>
+</body>
+</html>
+
+```

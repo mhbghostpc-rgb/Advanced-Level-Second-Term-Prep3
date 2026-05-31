@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>York Choices 3 Prep - Unit 7 | Mr. Moheb Mousa</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/page-guard.js"></script>
+  <script>
+    window.PageGuard.guardMainPage();
+  </script>
+  <style>
+    :root {
+      --neon-pink: #ff00c1;
+      --neon-blue: #00ffff;
+      --neon-green: #39ff14;
+      --dark-bg: #0d1117;
+      --card-bg: #161b22;
+      --text-color: #f0f6fc;
+      --highlight-color: #ffff00;
+      --transition-speed: 0.3s;
+    }
+    body.light-mode {
+      --dark-bg: #f0f6fc;
+      --card-bg: #fff;
+      --text-color: #0d1117;
+      --neon-pink: #d6009a;
+      --neon-blue: #00f;
+      --neon-green: #080;
+      --highlight-color: #ffcc00;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; text-align: right; }
+    body { 
+        background-color: var(--dark-bg);
+        color: var(--text-color); 
+        padding: 20px; 
+        transition: background-color .5s, color .5s; 
+        background-image: linear-gradient(45deg, var(--dark-bg) 0%, #2c3e50 100%);
+        overflow-x: hidden;
+    }
+    header { text-align: center; margin-bottom: 24px; }
+    .header-title { font-size: 2rem; color: var(--neon-blue); text-shadow: 0 0 5px var(--neon-blue), 0 0 10px var(--neon-blue); border-bottom: 2px solid var(--neon-pink); display: inline-block; padding: 8px 0; }
+
+    /* Modal Styles */
+    #welcome-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.7); backdrop-filter: blur(10px); z-index: 2000; display: flex; justify-content: center; align-items: center; transition: opacity 0.5s ease; }
+    #welcome-modal-overlay.hidden { opacity: 0; pointer-events: none; }
+    .welcome-modal-content { background: rgba(22, 27, 34, 0.75); border-radius: 20px; padding: 30px 40px; text-align: center; max-width: 550px; width: 90%; border: 2px solid transparent; background-clip: padding-box; box-shadow: 0 0 20px rgba(0, 255, 255, 0.5); position: relative; overflow: hidden; max-height: 90vh; overflow-y: auto; }
+    .welcome-modal-content::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; margin: -2px; border-radius: inherit; background: linear-gradient(45deg, var(--neon-pink), var(--neon-blue), var(--neon-green)); animation: rotate-border 4s linear infinite; }
+    @keyframes rotate-border { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .neon-subtitle { font-size: 2.5rem; font-weight: 900; color: var(--neon-blue); text-shadow: 0 0 8px var(--neon-blue), 0 0 15px var(--neon-blue), 0 0 25px var(--neon-blue); margin-bottom: 15px; width: 100%; text-align: center; }
+    .welcome-message { font-size: 1.2rem; color: #e0e0e0; margin-bottom: 25px; text-shadow: 0 0 3px rgba(0,0,0,0.5); }
+    .contact-info { margin-top: 25px; border-top: 1px dashed var(--neon-blue); padding-top: 20px; }
+    .contact-info p { font-size: 1.3rem; font-weight: bold; color: var(--neon-green); text-shadow: 0 0 5px var(--neon-green); margin-bottom: 15px; }
+    .contact-info a { display: inline-flex; align-items: center; gap: 10px; color: var(--text-color); text-decoration: none; font-size: 1.2rem; margin: 5px 10px; padding: 8px 15px; border: 1px solid var(--neon-blue); border-radius: 8px; transition: all 0.3s ease; }
+    .contact-info a:hover { background-color: var(--neon-blue); color: var(--dark-bg); box-shadow: 0 0 15px var(--neon-blue); transform: scale(1.05); }
+
+    #modal-error-msg { color: var(--neon-pink); margin-top: 15px; font-weight: bold; display: none; }
+    #user-info-form { margin-bottom: 10px; }
+    #user-info-form input { padding: 10px; border-radius: 6px; border: 1px solid var(--neon-blue); background: var(--dark-bg); color: var(--text-color); font-size: 1rem; text-align: right; width: 100%; box-sizing: border-box; margin-bottom: 10px; }
+    #start-learning-btn { width: 100%; font-size: 1.2rem; padding: 12px; }
+
+    /* Controls & Inputs */
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0 24px; padding: 16px; background: var(--card-bg); border-radius: 12px; box-shadow: 0 0 10px rgba(0,0,0,.5); }
+    .control-group { display: flex; flex-direction: column; gap: 6px; }
+    .control-group label { color: var(--neon-pink); font-size: .9rem; text-shadow: 0 0 3px var(--neon-pink); }
+    #searchInput { padding: 12px; border-radius: 8px; border: 2px solid var(--neon-blue); background: var(--dark-bg); color: var(--neon-green); font-size: 1.1rem; text-align: right; direction: rtl; width: 100%; transition: border-color var(--transition-speed); }
+    #searchInput:focus { outline: none; border-color: var(--neon-pink); box-shadow: 0 0 10px var(--neon-pink); }
+    button { background: var(--neon-green); color: var(--dark-bg); border: 0; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; box-shadow: 0 0 5px var(--neon-green); transition: background-color var(--transition-speed), transform .1s; }
+    button:hover { background: #66ff66; transform: translateY(-2px); }
+    
+    #stop-reading-btn { position: fixed; top: 20px; left: 20px; z-index: 1000; background-color: #ff1439; color: white; width: 50px; height: 50px; border-radius: 50%; font-size: 1.5rem; border: 2px solid white; box-shadow: 0 0 10px #ff1439, 0 0 20px #ff1439; display: flex; align-items: center; justify-content: center; }
+    
+    /* Pronunciation Counter */
+    #pronunciation-counter { position: fixed; bottom: 20px; left: 20px; z-index: 999; background: var(--card-bg); border: 2px solid var(--neon-blue); padding: 8px 12px; border-radius: 10px; box-shadow: 0 0 10px rgba(0, 255, 255, 0.3); display: flex; flex-direction: column; gap: 3px; font-size: 0.9rem; transition: background-color 0.3s; }
+    body.light-mode #pronunciation-counter { background: #fff; }
+
+    /* Tabs System */
+    .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 20px; direction: ltr; }
+    .tab-btn { background: #1f2730; color: var(--text-color); border: 2px solid transparent; padding: 10px 20px; border-radius: 8px; font-size: 1.1rem; cursor: pointer; transition: 0.3s; font-family: 'Segoe UI', sans-serif;}
+    .tab-btn.active { background: var(--dark-bg); border-color: var(--neon-blue); color: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); }
+    .tab-content { display: none; animation: fadeIn 0.5s; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Grid & Cards */
+    .section-container { margin-top: 24px; }
+    .section-title { font-size: 1.6rem; color: var(--neon-pink); border-bottom: 3px dashed var(--neon-pink); padding-bottom: 6px; margin-bottom: 14px; text-align: left; direction: ltr; font-family: 'Segoe UI', sans-serif;}
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    
+    .word-card { background: var(--card-bg); border: 1px solid var(--neon-blue); border-radius: 12px; padding: 16px; box-shadow: 0 0 10px rgba(0,0,0,.5); transition: transform .2s, border-color var(--transition-speed); cursor: pointer; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+    .word-card:hover { transform: translateY(-4px); border-color: var(--neon-pink); }
+
+    .card-tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 5px; z-index: 10; }
+    .tool-btn { background: rgba(0,0,0,0.7); color: var(--neon-blue); border: 1px dashed var(--neon-blue); padding: 5px 8px; border-radius: 6px; font-size: 1rem; cursor: pointer; transition: 0.2s;}
+    .tool-btn:hover { background: var(--neon-blue); color: #000; transform: scale(1.1); }
+    .tool-btn.active-star { background: var(--highlight-color); color: #000; border-color: var(--highlight-color); box-shadow: 0 0 5px var(--highlight-color); }
+    
+    .voice-feedback { margin-top: 5px; font-size: 0.95rem; font-weight: bold; text-align: left; direction: ltr; min-height: 20px;}
+    .voice-feedback.success { color: var(--neon-green); text-shadow: 0 0 5px var(--neon-green); }
+    .voice-feedback.error { color: var(--neon-pink); text-shadow: 0 0 5px var(--neon-pink); }
+    
+    .word-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; border: 1px solid var(--neon-green); background: #0b0f14; }
+    .word-card h3 { font-size: 1.35rem; color: var(--neon-blue); margin: 4px 0; text-align: left; direction: ltr; font-family: 'Segoe UI', sans-serif;}
+    .word-card p { font-size: 1rem; color: var(--text-color); }
+    .arabic-word { font-weight: 700; color: var(--neon-pink); border-bottom: 1px dashed var(--neon-pink); padding-bottom: 4px; margin-bottom: 8px; }
+    .img-status { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,.55); color: #fff; padding: 2px 8px; font-size: .8rem; border-radius: 6px; }
+
+    .card-mini-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: center; }
+    .card-mini-actions button { font-size: 0.85rem; padding: 6px 5px; flex: 1; border-radius: 6px; }
+    .btn-play-here { background: var(--neon-blue); color: var(--dark-bg); box-shadow: 0 0 5px var(--neon-blue); }
+    .btn-play-here:hover { background: #66ffff; }
+    .btn-memo-here { background: var(--neon-pink); color: var(--text-color); box-shadow: 0 0 5px var(--neon-pink); }
+    .btn-memo-here:hover { background: #ff33d1; }
+    .btn-review-here { background: var(--highlight-color); color: var(--dark-bg); box-shadow: 0 0 5px var(--highlight-color); }
+    .btn-review-here:hover { background: #ffff66; }
+    
+    /* Tables */
+    .info-table { width: 100%; border-collapse: collapse; margin-top: 16px; background-color: var(--card-bg); transition: background-color var(--transition-speed); border-radius: 8px; overflow: hidden; direction: ltr; margin-bottom: 20px;}
+    .info-table th, .info-table td { border: 1px solid var(--neon-blue); padding: 12px; transition: background-color var(--transition-speed); }
+    .info-table th { background-color: #1f2730; color: var(--neon-pink); font-size: 1.1rem; text-align: left; direction: ltr; font-family: 'Segoe UI', sans-serif;}
+    .info-table tr:nth-child(even) { background-color: #1a1f26; }
+    .info-table td[lang="en"] { text-align: left; direction: ltr; color: var(--neon-blue); font-weight: bold; font-family: 'Segoe UI', sans-serif;}
+    .info-table td:not([lang="en"]) { text-align: right; direction: rtl; }
+    .translated-def { display: block; margin-top: 8px; color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; border-top: 1px dashed rgba(255,255,255,0.2); padding-top: 8px; text-shadow: 0 0 2px rgba(0,0,0,0.5); text-align: right; direction: rtl;}
+
+    /* Progress bar */
+    .progress { margin-top: 8px; height: 8px; background: #222; border-radius: 6px; overflow: hidden; margin-bottom: 15px;}
+    .progress > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--neon-green), var(--neon-blue)); transition: width .2s; }
+
+    /* Practice UI */
+    .practice-q-card { background: var(--card-bg); border: 2px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: border-color 0.3s;}
+    .practice-q-text { font-size: 1.25rem; font-weight: bold; color: var(--text-color); margin-bottom: 15px; direction: ltr; text-align: left; font-family: 'Segoe UI', sans-serif;}
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .option-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 12px; border-radius: 8px; font-size: 1.1rem; cursor: pointer; transition: 0.2s; text-align: center; direction: ltr; font-family: 'Segoe UI', sans-serif;}
+    .option-btn:hover { background: #334155; }
+    .option-btn.correct { background: var(--neon-green); color: #000; border-color: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
+    .option-btn.wrong { background: var(--neon-pink); color: #fff; border-color: var(--neon-pink); }
+    .option-btn.correct-hint { background: #34d399; color: #000; border-color: #34d399; }
+    .practice-feedback { margin-top: 10px; font-size: 1.1rem; font-weight: bold; display: none; text-align: right; font-family: 'Cairo', sans-serif;}
+    .practice-feedback span { display: block; margin-top: 5px; font-family: 'Cairo', sans-serif; direction: rtl; line-height: 1.6;}
+
+    .submit-practice-btn { width: 100%; font-size: 1.3rem; margin-top: 20px; padding: 15px; background: linear-gradient(45deg, var(--neon-pink), #ff00c1); color: white; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 0 15px var(--neon-pink); font-weight: bold; transition: 0.3s; font-family: 'Segoe UI', sans-serif;}
+    .submit-practice-btn:hover { background: linear-gradient(45deg, #ff00c1, var(--neon-blue)); transform: scale(1.02); }
+    
+    .certificate { background: linear-gradient(135deg, #0d1117, #161b22); border: 4px solid #ffd700; border-radius: 15px; padding: 40px 20px; text-align: center; box-shadow: 0 0 30px rgba(255, 215, 0, 0.4); margin-top: 30px; position: relative; overflow: hidden; animation: fadeIn 1s; }
+    .cert-title { font-size: 2.5rem; color: #ffd700; margin-bottom: 10px; font-weight: 900; text-shadow: 0 0 10px #ffd700;}
+    .cert-name { font-size: 2.2rem; color: var(--neon-blue); font-weight: bold; margin: 15px 0; border-bottom: 2px dashed var(--neon-blue); display: inline-block; padding: 5px 30px; text-shadow: 0 0 8px var(--neon-blue);}
+    .cert-score { font-size: 1.6rem; color: #fff; margin-bottom: 15px; font-weight: bold;}
+    .cert-message { font-size: 1.4rem; color: var(--neon-green); margin-bottom: 15px; text-shadow: 0 0 5px var(--neon-green);}
+    .trophy-icon { font-size: 4.5rem; margin: 15px 0; text-shadow: 0 0 20px #ffd700;}
+
+    /* === Static Outer Highlight Effect (مريح للعين وثابت) === */
+    .word-card.highlight { border: 2px solid var(--highlight-color) !important; box-shadow: 0 0 20px var(--highlight-color) !important; transform: scale(1.02); z-index: 5; }
+    td.highlight { border: 3px solid var(--highlight-color) !important; box-shadow: 0 0 15px var(--highlight-color) !important; position: relative; z-index: 10; border-radius: 6px; }
+    span.highlight { border: 2px solid var(--highlight-color) !important; box-shadow: 0 0 10px var(--highlight-color) !important; border-radius: 6px; padding: 2px 4px; display: inline-block; position: relative; z-index: 10; }
+
+    /* === Complete From Box Styles === */
+    .complete-card { background: var(--card-bg); border: 2px solid var(--neon-blue); border-radius: 12px; padding: 25px; margin-bottom: 25px; box-shadow: 0 0 15px rgba(0,255,255,0.2); direction: ltr; text-align: left; font-family: 'Segoe UI', sans-serif; transition: 0.3s;}
+    .word-box { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 25px; padding: 20px; background: #1e293b; border-radius: 10px; border: 2px dashed var(--neon-pink); justify-content: center;}
+    .draggable-word { background: var(--dark-bg); color: var(--text-color); border: 2px solid #475569; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 1.2rem; font-weight: bold; transition: all 0.3s; user-select: none; box-shadow: 0 4px 6px rgba(0,0,0,0.3);}
+    .draggable-word:hover { background: #334155; transform: translateY(-3px); border-color: var(--neon-blue); }
+    .draggable-word.selected { background: var(--highlight-color); color: #000; border-color: var(--highlight-color); transform: scale(1.1) translateY(-3px); box-shadow: 0 0 15px var(--highlight-color); }
+    .draggable-word.used { opacity: 0; transform: scale(0); pointer-events: none; }
+    .complete-text { font-size: 1.4rem; line-height: 2.2; color: var(--text-color); }
+    .blank-space { display: inline-block; min-width: 140px; height: 35px; border-bottom: 3px dashed var(--neon-pink); margin: 0 8px; vertical-align: middle; cursor: pointer; text-align: center; color: transparent; transition: all 0.3s; background: rgba(255, 0, 193, 0.05); border-radius: 6px 6px 0 0;}
+    .blank-space:hover { background: rgba(255, 0, 193, 0.2); border-bottom-color: var(--highlight-color); }
+    .blank-space.filled { border-bottom: 3px solid var(--neon-green); background: transparent; color: var(--neon-green); font-weight: bold; cursor: default; text-shadow: 0 0 8px rgba(57, 255, 20, 0.5); }
+    .blank-space.error-shake { animation: shake 0.4s; border-bottom-color: red; background: rgba(255,0,0,0.2); }
+    .complete-feedback { margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.6); border-right: 5px solid var(--neon-green); border-radius: 8px; font-size: 1.2rem; display: none; direction: rtl; text-align: right; font-family: 'Cairo', sans-serif; box-shadow: 0 0 10px rgba(0,0,0,0.5);}
+    .complete-feedback span { color: var(--neon-green); font-weight: bold; display: block; margin-bottom: 5px;}
+    @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-8px); } 100% { transform: translateX(0); } }
+    @media (max-width: 600px) { .welcome-modal-content { padding: 20px 15px; width: 95%; } .options-grid { grid-template-columns: 1fr; } .complete-text { font-size: 1.2rem; } .blank-space { min-width: 100px; } }
+
+  </style>
+</head>
+<body>
+
+  <div id="welcome-modal-overlay">
+      <div class="welcome-modal-content">
+          <h2 class="neon-subtitle">Mr. Moheb Mousa</h2>
+          <p class="welcome-message">York Choices 3 Prep - Unit 7: Communities</p>
+          <div id="modal-form-container">
+            <form id="user-info-form" onsubmit="return false;">
+              <input type="text" id="userName" placeholder="الاسم ثلاثي" required />
+              <input type="text" id="userGroup" placeholder="المجموعة (مثال: ثالثة اعدادي)" required />
+              <input type="date" id="userDate" required />
+            </form>
+            <button id="start-learning-btn">Think like a distinguished student!</button>
+            <p id="modal-error-msg">الرجاء إدخال الاسم والمجموعة أولاً.</p>
+          </div>
+          <div class="contact-info">
+              <p>اتصل الآن 📞</p>
+              <a href="tel:01200621226">01200621226</a>
+              <a href="tel:01145540015">01145540015</a>
+          </div>
+      </div>
+  </div>
+
+  <button id="stop-reading-btn" title="إيقاف القراءة">✋</button>
+
+  <div id="pronunciation-counter">
+    <span style="color: var(--neon-green); font-weight: bold;">صحيح: <span id="correct-count">0</span> ✅</span>
+    <span style="color: var(--neon-pink); font-weight: bold;">خاطئ: <span id="incorrect-count">0</span> ❌</span>
+    <span style="color: var(--neon-blue); font-weight: bold; border-top: 1px dashed var(--neon-blue); padding-top: 3px; margin-top: 3px;">الإجمالي: <span id="total-words-count">0</span> 📚</span>
+  </div>
+
+  <header>
+    <h1 class="header-title">Unit 7: Communities (York Choices)</h1>
+  </header>
+
+  <div class="controls">
+    <div class="control-group" style="grid-column: 1 / -1;">
+        <input type="text" id="searchInput" placeholder="...🔍 ابحث عن كلمة بالإنجليزية هنا" />
+    </div>
+    <button id="readAllBtn">قراءة محتوى التبويب المفتوح</button>
+    <button id="memoriesBtn">Memories</button>
+    <button id="quickReviewBtn">مراجعة سريعة</button>
+    <button id="reviewDiffBtn" style="background: var(--highlight-color); color: var(--dark-bg); box-shadow: 0 0 5px var(--highlight-color);">مراجعة الكلمات الصعبة ⭐</button>
+    <div class="control-group">
+      <label for="speedSlider" id="speedValue">سرعة القراءة: 1.0x</label>
+      <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.1" value="1.0" />
+    </div>
+    <div class="control-group">
+      <label for="spellingSpeedSlider" id="spellingSpeedValue">سرعة التهجئة: 0.4x</label>
+      <input type="range" id="spellingSpeedSlider" min="0.1" max="1.0" step="0.1" value="0.4" />
+    </div>
+    <button id="modeToggleBtn">الوضع الليلي / النهاري</button>
+    <button id="repeatToggleBtn" data-repeats="2">تكرار: 2 مرة</button>
+  </div>
+
+  <div class="progress" aria-label="تقدم تحميل الصور"><span id="progressBar"></span></div>
+
+  <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('tab-all')">All Words</button>
+      <button class="tab-btn" onclick="openTab('tab-key')">Key Vocabulary</button>
+      <button class="tab-btn" onclick="openTab('tab-tables')">Important Tables</button>
+      <button class="tab-btn" onclick="openTab('tab-practice')" style="border-color: var(--neon-pink); color: var(--neon-pink); box-shadow: 0 0 10px rgba(255,0,193,0.3);">Let's Practice 🎯</button>
+      <button class="tab-btn" onclick="openTab('tab-complete-box')" style="background: linear-gradient(45deg, #1e293b, #0f172a); border-color: var(--neon-blue); color: var(--neon-blue); box-shadow: 0 0 10px rgba(0,255,255,0.4); font-weight: bold;">Complete from the Box 🧩</button>
+  </div>
+
+  <main id="main-content">
+      
+      <div id="tab-all" class="tab-content active"><h2 class="section-title">All Words</h2><div class="card-grid" id="grid-all"></div></div>
+      <div id="tab-key" class="tab-content"><h2 class="section-title">Key Vocabulary</h2><div class="card-grid" id="grid-key"></div></div>
+
+      <div id="tab-tables" class="tab-content">
+          <h2 class="section-title">Definitions</h2>
+          <button class="read-table-btn" data-section="definitions-table" style="margin-bottom: 10px;">Read Table</button>
+          <table class="info-table" id="definitions-table"><thead><tr><th style="text-align: left;">Word</th><th style="text-align: right;">Arabic Meaning</th><th style="text-align: left;">Definition</th></tr></thead><tbody></tbody></table>
+
+          <h2 class="section-title">Verbs Conjugation</h2>
+          <button class="read-table-btn" data-section="verbs-table" style="margin-bottom: 10px;">Read Table</button>
+          <table class="info-table" id="verbs-table"><thead><tr><th style="text-align: right;">Arabic</th><th style="text-align: left;">Present</th><th style="text-align: left;">Past</th><th style="text-align: left;">P.P</th></tr></thead><tbody></tbody></table>
+
+          <h2 class="section-title">Synonyms & Antonyms</h2>
+          <button class="read-table-btn" data-section="syn-table" style="margin-bottom: 10px;">Read Table</button>
+          <table class="info-table" id="syn-table"><thead><tr><th style="text-align: left;">Word</th><th style="text-align: left;">Synonym</th><th style="text-align: left;">Antonym</th></tr></thead><tbody></tbody></table>
+
+          <h2 class="section-title">Verbal Collocations</h2>
+          <button class="read-table-btn" data-section="collocations-table" style="margin-bottom: 10px;">Read Table</button>
+          <table class="info-table" id="collocations-table"><thead><tr><th style="text-align: left;">Verbal Collocation</th><th style="text-align: right;">Arabic Meaning</th></tr></thead><tbody></tbody></table>
+          
+          <h2 class="section-title">Derivatives</h2>
+          <button class="read-table-btn" data-section="derivatives-table" style="margin-bottom: 10px;">Read Table</button>
+          <table class="info-table" id="derivatives-table"><thead><tr><th style="text-align: left;">Verb</th><th style="text-align: left;">Noun</th><th style="text-align: left;">Adjective</th></tr></thead><tbody></tbody></table>
+      </div>
+
+      <div id="tab-practice" class="tab-content">
+          <h2 class="section-title" style="text-align: center; font-size: 2rem; color: var(--neon-pink); direction: ltr;">Let's Practice! 🎯</h2>
+          <div id="practice-container"></div>
+      </div>
+
+      <div id="tab-complete-box" class="tab-content">
+          <h2 class="section-title" style="text-align: center; font-size: 2rem; color: var(--neon-blue); direction: ltr; border-bottom-color: var(--neon-blue);">Complete from the Box 🧩</h2>
+          <p style="text-align: center; font-size: 1.2rem; margin-bottom: 20px; color: #aaa; direction: rtl;">* قم بالضغط على الكلمة من الصندوق، ثم اضغط على المكان الفارغ المناسب في القطعة.</p>
+          <div id="complete-box-container"></div>
+      </div>
+
+  </main>
+
+<script>
+  // ======================= DATA =======================
+  const vocabulary = [
+    { en: "cultural diversity", ar: "التَّنَوُّعُ الثَّقَافِيُّ", type: "key" },
+    { en: "hang out", ar: "يَقْضِي وَقْتًا / يَتَسَكَّعُ مَعَ", type: "key" },
+    { en: "lock", ar: "يُغْلِقُ بِقُفْلٍ / يُحْكِمُ الْإِغْلَاقَ", type: "key" },
+    { en: "sense of community", ar: "الشُّعُورُ بِالِانْتِمَاءِ لِلْمُجْتَمَعِ", type: "key" },
+    { en: "be off", ar: "يَرْحَلُ / يُغَادِرُ", type: "key" },
+    { en: "be over", ar: "يَنْتَهِي", type: "key" },
+    { en: "get on with", ar: "يُوَاصِلُ / يَسْتَمِرُّ فِي", type: "key" },
+    { en: "get stuck", ar: "يَعْلَقُ / يَتَوَرَّطُ", type: "key" },
+    { en: "hang around", ar: "يَنْتَظِرُ بِلَا هَدَفٍ / يَتَسَكَّعُ", type: "key" },
+    { en: "head on to", ar: "يَتَوَجَّهُ إِلَى", type: "key" },
+    { en: "set up", ar: "يُؤَسِّسُ / يُنْشِئُ / يُجَهِّزُ", type: "key" },
+    { en: "stack away", ar: "يُرَتِّبُ / يُخَزِّنُ", type: "key" },
+    { en: "centre of attention", ar: "مَحَطُّ الِانْتِبَاهِ", type: "key" },
+    { en: "dismiss", ar: "يَرْفُضُ / يَسْتَبْعِدُ", type: "key" },
+    { en: "migration", ar: "الْهِجْرَةُ", type: "key" },
+    { en: "nomadic", ar: "بَدَوِيٌّ / مُتَنَقِّلٌ", type: "key" },
+    { en: "roam", ar: "يَتَجَوَّلُ / يَهِيمُ", type: "key" },
+    { en: "settled", ar: "مُسْتَقِرٌّ", type: "key" },
+    { en: "indigenous", ar: "أَصْلِيٌّ / مَحَلِّيٌّ", type: "key" },
+    { en: "remarkable", ar: "مُلْفِتٌ لِلنَّظَرِ / اسْتِثْنَائِيٌّ", type: "key" },
+    { en: "hypothetical", ar: "افْتِرَاضِيٌّ", type: "key" },
+    { en: "imaginary", ar: "خَيَالِيٌّ", type: "key" },
+    { en: "altruism", ar: "الْإِيثَارُ (حُبُّ الْغَيْرِ)", type: "key" },
+    { en: "be biased", ar: "يَكُونُ مُتَحَيِّزًا", type: "key" },
+    { en: "deny", ar: "يُنْكِرُ / يَرْفُضُ", type: "key" },
+    { en: "beetroot", ar: "الشَّمَنْدَرُ / الْبَنْجَرُ", type: "key" },
+    { en: "corridor", ar: "مَمَرٌّ", type: "key" },
+    { en: "empathy", ar: "التَّعَاطُفُ / الْإِحْسَاسُ بِالْآخَرِ", type: "key" },
+    { en: "hierarchy", ar: "التَّسَلْسُلُ الْهَرَمِيُّ", type: "key" },
+    { en: "Homo sapiens", ar: "الْإِنْسَانُ الْعَاقِلُ", type: "key" },
+    { en: "in disguise", ar: "مُتَنَكِّرٌ", type: "key" },
+    { en: "self-interest", ar: "الْمَصْلَحَةُ الذَّاتِيَّةُ", type: "key" },
+    { en: "solidarity", ar: "التَّضَامُنُ", type: "key" },
+    { en: "sympathetic", ar: "مُتَعَاطِفٌ", type: "key" },
+    { en: "yawn", ar: "يَتَثَاءَبُ", type: "key" }
+  ];
+
+  const definitions = [
+    { word: "cultural diversity", ar: "التَّنَوُّعُ الثَّقَافِيُّ", definition: "Many different types of habits, traditions, and beliefs being included in something; a range of different things.", defAr: "إدماج أنواع مختلفة من العادات والتقاليد والمعتقدات في شيء ما؛ مجموعة من الأشياء المتنوعة." },
+    { word: "hang out", ar: "يَتَسَكَّعُ مَعَ", definition: "To spend a lot of time in a place or with someone.", defAr: "قضاء الكثير من الوقت في مكان ما أو مع شخص ما." },
+    { word: "lock", ar: "يُغْلِقُ بِقُفْلٍ", definition: "To make something safe by putting it in a special place and fastening it closed with a lock.", defAr: "جعل شيء ما آمناً بوضعه في مكان خاص وإغلاقه بإحكام بقفل." },
+    { word: "be off", ar: "يَرْحَلُ", definition: "Away from a place or position, especially the present place, position, or time.", defAr: "الابتعاد عن مكان أو وضع، وخاصة المكان أو الزمان الحالي." },
+    { word: "be over", ar: "يَنْتَهِي", definition: "Completely finished.", defAr: "منتهٍ تماماً." },
+    { word: "get on with", ar: "يُوَاصِلُ", definition: "To start or continue doing something, especially work.", defAr: "البدء أو الاستمرار في فعل شيء ما، وخاصة العمل." },
+    { word: "get stuck", ar: "يَعْلَقُ", definition: "Unable to move, or set in a particular position, place, or way of thinking.", defAr: "غير قادر على الحركة، أو عالق في وضع أو مكان أو طريقة تفكير معينة." },
+    { word: "hang around", ar: "يَنْتَظِرُ بِلَا هَدَفٍ", definition: "To wait or spend time somewhere, usually for no particular reason.", defAr: "الانتظار أو قضاء الوقت في مكان ما، عادة بدون سبب محدد." },
+    { word: "head on to", ar: "يَتَوَجَّهُ إِلَى", definition: "To go in a particular direction.", defAr: "الذهاب في اتجاه معين." },
+    { word: "set up", ar: "يُؤَسِّسُ", definition: "To arrange for an event or activity to happen.", defAr: "الترتيب لحدث أو نشاط ليحدث." },
+    { word: "stack away", ar: "يُرَتِّبُ", definition: "To arrange things in an ordered pile.", defAr: "ترتيب الأشياء في كومة منظمة." },
+    { word: "centre of attention", ar: "مَحَطُّ الِانْتِبَاهِ", definition: "The thing or person that a lot of people notice.", defAr: "الشيء أو الشخص الذي يلاحظه الكثير من الناس." },
+    { word: "dismiss", ar: "يَرْفُضُ", definition: "Refuse to consider the idea of.", defAr: "رفض التفكير في فكرة ما." },
+    { word: "migration", ar: "الْهِجْرَةُ", definition: "When a large group of people or animals move from one place to another.", defAr: "عندما تنتقل مجموعة كبيرة من الناس أو الحيوانات من مكان إلى آخر." },
+    { word: "nomadic", ar: "بَدَوِيٌّ / مُتَنَقِّلٌ", definition: "Not living in one place, but travelling to different areas.", defAr: "لا يعيش في مكان واحد، بل يسافر إلى مناطق مختلفة." },
+    { word: "roam", ar: "يَتَجَوَّلُ", definition: "Walk or travel with no definite purpose.", defAr: "المشي أو السفر دون هدف محدد." },
+    { word: "settled", ar: "مُسْتَقِرٌّ", definition: "Not changing.", defAr: "غير متغير أو ثابت." },
+    { word: "indigenous", ar: "أَصْلِيٌّ", definition: "People who originally lived in a place, rather than people who moved there from somewhere else.", defAr: "الأشخاص الذين عاشوا في الأصل في مكان ما، بدلاً من الذين انتقلوا إليه من مكان آخر." },
+    { word: "remarkable", ar: "مُلْفِتٌ لِلنَّظَرِ", definition: "Unusual or special and therefore surprising and worth mentioning.", defAr: "غير عادي أو خاص ولذلك فهو مفاجئ ويستحق الذكر." },
+    { word: "hypothetical", ar: "افْتِرَاضِيٌّ", definition: "Imagined or suggested but not necessarily real or true.", defAr: "متخيل أو مقترح ولكن ليس بالضرورة حقيقي أو صحيح." },
+    { word: "imaginary", ar: "خَيَالِيٌّ", definition: "Created by and exists only in the mind.", defAr: "مخلوق وموجود فقط في العقل." },
+    { word: "altruism", ar: "الْإِيثَارُ", definition: "Willingness to do things that bring advantages to others, even if it results in disadvantage for yourself.", defAr: "الرغبة في القيام بأشياء تجلب مزايا للآخرين، حتى لو نتج عن ذلك ضرر لنفسك." },
+    { word: "be biased", ar: "يَكُونُ مُتَحَيِّزًا", definition: "Showing an unreasonable like or dislike for someone or something based on personal opinions.", defAr: "إظهار إعجاب أو كراهية غير معقولة لشخص أو شيء بناءً على آراء شخصية." },
+    { word: "deny", ar: "يُنْكِرُ", definition: "To say that something is not true.", defAr: "القول بأن شيئاً ما ليس صحيحاً." },
+    { word: "empathy", ar: "التَّعَاطُفُ", definition: "The ability to share someone else's feelings or experiences by imagining what it would be like to be in that person's situation.", defAr: "القدرة على مشاركة مشاعر أو تجارب شخص آخر من خلال تخيل كيف سيكون الحال في موقفه." },
+    { word: "hierarchy", ar: "التَّسَلْسُلُ الْهَرَمِيُّ", definition: "A system in which people or things are arranged according to their importance.", defAr: "نظام يتم فيه ترتيب الأشخاص أو الأشياء وفقاً لأهميتهم." },
+    { word: "self-interest", ar: "الْمَصْلَحَةُ الذَّاتِيَّةُ", definition: "The act of considering the advantage to yourself when making decisions.", defAr: "مراعاة الميزة لنفسك عند اتخاذ القرارات." },
+    { word: "solidarity", ar: "التَّضَامُنُ", definition: "Agreement between and support for the members of a group.", defAr: "الاتفاق بين ودعم أعضاء مجموعة." },
+    { word: "sympathetic", ar: "مُتَعَاطِفٌ", definition: "Showing that you understand and care about someone's problems.", defAr: "إظهار أنك تفهم وتهتم بمشاكل شخص ما." }
+  ];
+  
+  const verbsList = [
+    { ar: "يَحْصُلُ / يُصْبِحُ", present: "get", past: "got", pp: "got / gotten" },
+    { ar: "يُعَلِّقُ / يَتَسَكَّعُ", present: "hang", past: "hung", pp: "hung" },
+    { ar: "يُجَهِّزُ / يَضَعُ", present: "set", past: "set", pp: "set" },
+    { ar: "يَلْتَصِقُ / يَعْلَقُ", present: "stick", past: "stuck", pp: "stuck" },
+    { ar: "يُخْفِي", present: "hide", past: "hid", pp: "hidden" },
+    { ar: "يُبَيِّنُ / يُظْهِرُ", present: "show", past: "showed", pp: "shown" }
+  ];
+
+  const synAnt = [
+  { word: "<span lang='en'>remarkable</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>مُلْفِتٌ لِلنَّظَر</span>", syn: "<span lang='en'>amazing / extraordinary</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>رَائِع / غَيْرُ عَادِيّ</span>", ant: "<span lang='en'>ordinary / normal</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>عَادِيّ / طَبِيعِيّ</span>" },
+  { word: "<span lang='en'>nomadic</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>مُتَنَقِّل / بَدَوِيّ</span>", syn: "<span lang='en'>wandering / travelling</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>مُتَجَوِّل / مُسَافِر</span>", ant: "<span lang='en'>settled / stable</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>مُسْتَقِرّ / ثَابِت</span>" },
+  { word: "<span lang='en'>deny</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>يُنْكِر</span>", syn: "<span lang='en'>reject / refuse</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>يَرْفُض / يَمْتَنِع</span>", ant: "<span lang='en'>admit / accept</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>يَعْتَرِف / يَقْبَل</span>" },
+  { word: "<span lang='en'>imaginary</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>خَيَالِيّ</span>", syn: "<span lang='en'>unreal / fictional</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>غَيْرُ حَقِيقِيّ / مُخْتَلَق</span>", ant: "<span lang='en'>real / factual</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>حَقِيقِيّ / وَاقِعِيّ</span>" },
+  { word: "<span lang='en'>dismiss</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>يَسْتَبْعِد / يَرْفُض</span>", syn: "<span lang='en'>reject / ignore</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>يَرْفُض / يَتَجَاهَل</span>", ant: "<span lang='en'>accept / welcome</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>يَقْبَل / يُرَحِّب</span>" },
+  { word: "<span lang='en'>solidarity</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>تَضَامُن</span>", syn: "<span lang='en'>unity / agreement</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>وِحْدَة / اتِّفَاق</span>", ant: "<span lang='en'>division / disagreement</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>انْقِسَام / خِلَاف</span>" },
+  { word: "<span lang='en'>sympathetic</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>مُتَعَاطِف</span>", syn: "<span lang='en'>caring / compassionate</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>مُهْتَمّ / حَنُون</span>", ant: "<span lang='en'>unfeeling / indifferent</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>لَا مُبَالٍ / قَاسٍ</span>" }
+];
+
+  const collocations = [
+    { en: "get stuck", ar: "يَعْلَقُ (يُصْبِحُ غَيْرَ قَادِرٍ عَلَى الْحَرَكَةِ أَوِ التَّقَدُّمِ)" },
+    { en: "hang out", ar: "يَتَسَكَّعُ مَعَ الأَصْدِقَاءِ" },
+    { en: "hang around", ar: "يَنْتَظِرُ فِي مَكَانٍ بِلَا هَدَفٍ مَحْدُودٍ" },
+    { en: "head on to", ar: "يَتَوَجَّهُ مُبَاشَرَةً إِلَى" },
+    { en: "get on with", ar: "يَسْتَمِرُّ فِي (أَدَاءِ عَمَلٍ مَّا)" },
+    { en: "set up", ar: "يُعِدُّ / يُؤَسِّسُ شَيْئاً" },
+    { en: "stack away", ar: "يَرْفَعُ وَيُرَتِّبُ الأَشْيَاءَ" }
+  ];
+
+  const derivatives = [
+  { verb: "<span lang='en'>migrate</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>يُهَاجِر</span>", noun: "<span lang='en'>migration</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>هِجْرَة</span>", adj: "<span lang='en'>migratory / migrant</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>مُتَنَقِّل / مُهَاجِر</span>" },
+  { verb: "<span lang='en'>sympathize</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>يَتَعَاطَف</span>", noun: "<span lang='en'>sympathy</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>تَعَاطُف</span>", adj: "<span lang='en'>sympathetic</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>مُتَعَاطِف</span>" },
+  { verb: "<span lang='en'>empathize</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>يَشْعُرُ بِالْآخَر</span>", noun: "<span lang='en'>empathy</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>الْإِحْسَاسُ بِالْآخَر</span>", adj: "<span lang='en'>empathetic</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>مُتَفَهِّم لِلْمَشَاعِر</span>" },
+  { verb: "<span lang='en'>deny</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>يُنْكِر</span>", noun: "<span lang='en'>denial</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>إِنْكَار</span>", adj: "<span lang='en'>undeniable</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>لَا يُمْكِنُ إِنْكَارُهُ</span>" },
+  { verb: "<span lang='en'>imagine</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>يَتَخَيَّل</span>", noun: "<span lang='en'>imagination</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>خَيَال</span>", adj: "<span lang='en'>imaginary</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>خَيَالِيّ</span>" },
+  { verb: "<span lang='en'>diversify</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>يُنَوِّع</span>", noun: "<span lang='en'>diversity</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>تَنَوُّع</span>", adj: "<span lang='en'>diverse</span><br><span lang='ar' dir='rtl' style='color: var(--neon-pink); font-size: 0.95rem; font-weight: bold; font-family: Cairo, sans-serif; display: inline-block;'>مُتَنَوِّع</span>" }
+];
+
+  const practiceQuestions = [
+    { q: "Mona gets bored after school, so she usually __________ with her friends instead of staying at home.", options: ["hangs out", "locks", "dismisses", "denies"], answer: "hangs out", exp: "ترجمة الجملة: منى تشعر بالملل بعد المدرسة، لذا فهي عادة تقضي وقتاً (تتسكع) مع أصدقائها بدلاً من البقاء في المنزل.<br>السبب: كلمة (hangs out) هي التعبير الصحيح الدال على قضاء الوقت مع الأصدقاء، بينما البقية تعني (يغلق، يرفض، ينكر)." },
+    { q: "They were asked by their teacher not to __________ in the corridor because it was disturbing other classes.", options: ["roam", "hang around", "set up", "stack away"], answer: "hang around", exp: "ترجمة الجملة: طُلب منهم من قبل معلمهم ألا ينتظروا بلا هدف في الممر لأنه كان يزعج الفصول الأخرى.<br>السبب: التعبير (hang around) يعني التسكع أو الانتظار بلا هدف في مكان ما، وهو الأنسب هنا." },
+    { q: "After finishing their exams, they felt relaxed because the tests were finally __________.", options: ["off", "over", "stuck", "set up"], answer: "over", exp: "ترجمة الجملة: بعد إنهاء امتحاناتهم، شعروا بالراحة لأن الاختبارات انتهت أخيرًا.<br>السبب: التعبير (be over) يعني انتهى تماماً، وهو يعبر عن انتهاء الامتحانات." },
+    { q: "He tried to solve the problem, but he __________ and couldn't continue.", options: ["got stuck", "set up", "headed on", "stacked away"], answer: "got stuck", exp: "ترجمة الجملة: حاول حل المشكلة، لكنه علق (لم يتمكن من المواصلة) ولم يستطع الاستمرار.<br>السبب: التعبير (got stuck) يعني عَلِقَ أو تعثر ولم يستطع إكمال ما يفعله." },
+    { q: "When the headmaster entered the room, everyone stopped talking and he became the __________.", options: ["sense of community", "centre of attention", "cultural diversity", "self-interest"], answer: "centre of attention", exp: "ترجمة الجملة: عندما دخل مدير المدرسة الغرفة، توقف الجميع عن التحدث وأصبح هو محط الانتباه.<br>السبب: مصطلح (centre of attention) يعني الشخص أو الشيء الذي يجذب انتباه الجميع." },
+    { q: "A cultural day was organised to show __________ between them, coming from different countries.", options: ["migration", "hierarchy", "cultural diversity", "denial"], answer: "cultural diversity", exp: "ترجمة الجملة: تم تنظيم يوم ثقافي لإظهار التنوع الثقافي بينهم، حيث أتوا من دول مختلفة.<br>السبب: كلمة (cultural diversity) تعني التنوع الثقافي، وهو ما يناسب اختلاف الدول." },
+    { q: "Even when the task is difficult, we try to __________ our work instead of giving up.", options: ["hang around", "get on with", "dismiss", "roam"], answer: "get on with", exp: "ترجمة الجملة: حتى عندما تكون المهمة صعبة، نحاول أن نواصل عملنا بدلاً من الاستسلام.<br>السبب: التعبير (get on with) يعني يستمر في أو يواصل القيام بالعمل." },
+    { q: "The little girl hid the key in a box and decided to __________ it so nobody could take it.", options: ["roam", "lock", "dismiss", "deny"], answer: "lock", exp: "ترجمة الجملة: خبأت الفتاة الصغيرة المفتاح في صندوق وقررت إغلاقه بقفل حتى لا يأخذه أحد.<br>السبب: الفعل (lock) يعني يغلق بقفل لحماية الشيء." },
+    { q: "We sometimes prefer to __________ after school instead of going home immediately.", options: ["hang around", "deny", "stack away", "dismiss"], answer: "hang around", exp: "ترجمة الجملة: نحن أحياناً نفضل الانتظار بلا هدف (التسكع) بعد المدرسة بدلاً من الذهاب للمنزل فوراً.<br>السبب: (hang around) هو الفعل المناسب لتمضية الوقت بلا خطة بعد المدرسة." },
+    { q: "The football match was exciting, but it was __________ before they had time to score again.", options: ["over", "stuck", "off", "hypothetical"], answer: "over", exp: "ترجمة الجملة: كانت مباراة كرة القدم مثيرة، لكنها انتهت قبل أن يكون لديهم الوقت للتسجيل مرة أخرى.<br>السبب: كلمة (over) تعني انتهت." },
+    { q: "My sister couldn't finish her homework because she __________ in the last question.", options: ["got stuck", "headed on", "set up", "hung out"], answer: "got stuck", exp: "ترجمة الجملة: لم تستطع أختي إنهاء واجبها لأنها علقت في السؤال الأخير.<br>السبب: (got stuck) تعني تعثرت ولم تعرف كيف تكمل." },
+    { q: "She told them to stop talking and __________ their work immediately.", options: ["hang around", "get on with", "dismiss", "roam"], answer: "get on with", exp: "ترجمة الجملة: أخبرتهم أن يتوقفوا عن التحدث ويواصلوا عملهم فوراً.<br>السبب: التعبير الدقيق للمتابعة في العمل هو (get on with)." },
+    { q: "They were very noisy in the __________, so he asked them to go back to class.", options: ["corridor", "hierarchy", "migration", "community"], answer: "corridor", exp: "ترجمة الجملة: كانوا مزعجين جداً في الممر، لذا طلب منهم العودة إلى الفصل.<br>السبب: كلمة (corridor) تعني الممر أو الطرقة الموجودة في المدارس." },
+    { q: "When she entered the class, everyone looked at her and she became the __________.", options: ["centre of attention", "migration system", "sense of community", "remarkable event"], answer: "centre of attention", exp: "ترجمة الجملة: عندما دخلت الفصل، نظر الجميع إليها وأصبحت هي محط الأنظار.<br>السبب: التعبير (centre of attention) يناسب فكرة أن الجميع ينظرون إليها." },
+    { q: "Instead of helping her friend, she only thought about herself and showed clear __________.", options: ["solidarity", "self-interest", "empathy", "migration"], answer: "self-interest", exp: "ترجمة الجملة: بدلاً من مساعدة صديقتها، فكرت فقط في نفسها وأظهرت مصلحة ذاتية واضحة.<br>السبب: التفكير في النفس فقط يعكس الـ (self-interest) أي الأنانية والمصلحة الشخصية." },
+    { q: "He was very kind and tried to understand how they felt, so he showed real __________.", options: ["hierarchy", "empathy", "migration", "denial"], answer: "empathy", exp: "ترجمة الجملة: كان لطيفاً جداً وحاول فهم كيف يشعرون، لذا أظهر تعاطفاً حقيقياً.<br>السبب: القدرة على الإحساس بمشاعر الآخرين تسمى (empathy)." },
+    { q: "Many birds travel thousands of kilometres every year. This kind of movement is called __________.", options: ["hierarchy", "migration", "solidarity", "imagination"], answer: "migration", exp: "ترجمة الجملة: تسافر العديد من الطيور آلاف الكيلومترات كل عام. هذا النوع من الحركة يسمى الهجرة.<br>السبب: انتقال الحيوانات من مكان لآخر يعرف بـ (migration)." },
+    { q: "They live in one place all their lives, while we are __________ and move from place to place.", options: ["settled", "remarkable", "nomadic", "indigenous"], answer: "nomadic", exp: "ترجمة الجملة: هم يعيشون في مكان واحد طوال حياتهم، بينما نحن بدو رُحّل ونتنقل من مكان لمكان.<br>السبب: التناقض هنا يبرز كلمة (nomadic) والتي تعني غير مستقر أو كثير التنقل." },
+    { q: "Instead of walking directly home, the girls decided to __________ around the streets for a while.", options: ["roam", "deny", "stack", "dismiss"], answer: "roam", exp: "ترجمة الجملة: بدلاً من المشي للمنزل مباشرة، قررت الفتيات التجول في الشوارع لبعض الوقت.<br>السبب: الفعل (roam) يعني يتجول أو يمشي بلا هدف محدد." },
+    { q: "He refused to consider her excuse and decided to __________ it immediately.", options: ["deny", "dismiss", "roam", "head on"], answer: "dismiss", exp: "ترجمة الجملة: رفض النظر في عذرها وقرر استبعاده (رفضه) فوراً.<br>السبب: الفعل (dismiss) هنا يعني يرفض التفكير في الفكرة أو العذر." },
+    { q: "Although their idea sounded strange at first, the results were really __________ and surprised us.", options: ["imaginary", "remarkable", "biased", "settled"], answer: "remarkable", exp: "ترجمة الجملة: بالرغم من أن فكرتهم بدت غريبة في البداية، إلا أن النتائج كانت مذهلة ومفاجئة لنا.<br>السبب: نتائج أدهشت الجميع توصف بأنها (remarkable) أي استثنائية أو ملفتة." },
+    { q: "They think they are more important than us because of the __________ system in the school.", options: ["migration", "hierarchy", "empathy", "corridor"], answer: "hierarchy", exp: "ترجمة الجملة: هم يعتقدون أنهم أكثر أهمية منا بسبب نظام التسلسل الهرمي (الطبقي) في المدرسة.<br>السبب: النظام الذي يصنف الناس لطبقات من الأهمية هو الـ (hierarchy)." },
+    { q: "We respected the __________ people because they were the original inhabitants of the country.", options: ["nomadic", "imaginary", "indigenous", "biased"], answer: "indigenous", exp: "ترجمة الجملة: احترمنا السكان الأصليين لأنهم كانوا القاطنين الأوائل للبلاد.<br>السبب: كلمة (indigenous) تعني أصلي أو محلي للمكان." },
+    { q: "Instead of helping her team, she ignored them and acted only according to her own __________.", options: ["solidarity", "empathy", "self-interest", "altruism"], answer: "self-interest", exp: "ترجمة الجملة: بدلاً من مساعدة فريقها، تجاهلتهم وتصرفت فقط وفقاً لمصلحتها الذاتية.<br>السبب: تجاهل الفريق يعبر عن التركيز على الـ (self-interest)." },
+    { q: "Their idea was only __________ and not based on real facts.", options: ["remarkable", "hypothetical", "settled", "sympathetic"], answer: "hypothetical", exp: "ترجمة الجملة: فكرتهم كانت مجرد افتراضية ولم تكن مبنية على حقائق واقعية.<br>السبب: الشيء الذي لا يعتمد على واقع بل على افتراض يسمى (hypothetical)." },
+    { q: "He refused to admit his mistake and continued to __________ the truth.", options: ["dismiss", "deny", "roam", "stack"], answer: "deny", exp: "ترجمة الجملة: رفض الاعتراف بخطئه واستمر في إنكار الحقيقة.<br>السبب: الفعل (deny) يعني ينكر، وهو عكس كلمة admit (يعترف)." },
+    { q: "We sometimes make unfair decisions because we are __________ and don't treat everyone equally.", options: ["sympathetic", "biased", "remarkable", "imaginary"], answer: "biased", exp: "ترجمة الجملة: نتخذ أحياناً قرارات غير عادلة لأننا نكون متحيزين ولا نعامل الجميع بالتساوي.<br>السبب: عدم العدل والمحاباة تعني أن الشخص متحيز أو (biased)." },
+    { q: "Even though the project was difficult, they decided to __________ and finish it together.", options: ["hang around", "get on with it", "roam it", "dismiss it"], answer: "get on with it", exp: "ترجمة الجملة: على الرغم من أن المشروع كان صعباً، قرروا مواصلته وإنهائه معاً.<br>السبب: التعبير عن استكمال شيء صعب هو (get on with it)." },
+    { q: "He was very __________ when he saw them crying and tried to help them.", options: ["sympathetic", "biased", "hypothetical", "imaginary"], answer: "sympathetic", exp: "ترجمة الجملة: كان متعاطفاً جداً عندما رآهم يبكون وحاول مساعدتهم.<br>السبب: الشخص الذي يشعر بمعاناة الآخرين ويساعدهم يوصف بأنه متعاطف (sympathetic)." },
+    { q: "When we help each other and work as one team, this creates real __________.", options: ["solidarity", "migration", "denial", "hierarchy"], answer: "solidarity", exp: "ترجمة الجملة: عندما نساعد بعضنا البعض ونعمل كفريق واحد، فإن هذا يخلق تضامناً حقيقياً.<br>السبب: الاتحاد والعمل معاً هو المعنى الحرفي للتضامن أو (solidarity)." },
+    { q: "Their old traditions are still very __________ and important today.", options: ["imaginary", "remarkable", "biased", "stuck"], answer: "remarkable", exp: "ترجمة الجملة: تقاليدهم القديمة لا تزال بارزة (ملفتة) ومهمة جداً اليوم.<br>السبب: التقاليد التي تظل قوية ومهمة توصف بأنها (remarkable)." },
+    { q: "The girl wore a funny hat in __________ so that nobody could recognise her.", options: ["migration", "disguise", "solidarity", "hierarchy"], answer: "disguise", exp: "ترجمة الجملة: ارتدت الفتاة قبعة مضحكة للتنكر حتى لا يتعرف عليها أحد.<br>السبب: التعبير (in disguise) يعني متخفياً أو في حالة تنكر." },
+    { q: "He stays quiet in class, while she likes to be the __________ all the time.", options: ["cultural diversity", "centre of attention", "migration system", "sense of community"], answer: "centre of attention", exp: "ترجمة الجملة: هو يظل هادئاً في الفصل، بينما هي تحب أن تكون محط الانتباه طوال الوقت.<br>السبب: من يحب أن ينظر إليه الجميع يحب أن يكون الـ (centre of attention)." },
+    { q: "Many people admire him because he always helps others without thinking about himself. This shows real __________.", options: ["hierarchy", "altruism", "migration", "denial"], answer: "altruism", exp: "ترجمة الجملة: يعجب به الكثيرون لأنه يساعد الآخرين دائمًا دون التفكير في نفسه. هذا يظهر إيثارًا حقيقيًا.<br>السبب: مساعدة الغير على حساب النفس تسمى إيثار أو (altruism)." },
+    { q: "Even though their story sounded imaginary, it had a __________ message about helping others.", options: ["remarkable", "biased", "nomadic", "stuck"], answer: "remarkable", exp: "ترجمة الجملة: بالرغم من أن قصتهم بدت خيالية، إلا أنها احتوت على رسالة استثنائية (رائعة) عن مساعدة الآخرين.<br>السبب: الرسالة القوية والهادفة توصف بأنها (remarkable)." },
+    { q: "We travel a lot and never stay in one place, while they prefer a __________ life.", options: ["nomadic", "settled", "remarkable", "hypothetical"], answer: "settled", exp: "ترجمة الجملة: نحن نسافر كثيراً ولا نبقى في مكان واحد أبداً، بينما هم يفضلون الحياة المستقرة.<br>السبب: التناقض مع السفر الدائم هو الاستقرار (settled)." },
+    { q: "Instead of solving the problem, she decided to __________ it and pretend it didn't exist.", options: ["dismiss", "roam", "stack", "head on"], answer: "dismiss", exp: "ترجمة الجملة: بدلاً من حل المشكلة، قررت تجاهلها (رفضها) والتظاهر بأنها غير موجودة.<br>السبب: تجاهل الفكرة أو المشكلة وعدم أخذها بجدية يعبر عنه بالفعل (dismiss)." },
+    { q: "She asked them not to __________ the school building after the lesson.", options: ["roam around", "get on with", "dismiss", "deny"], answer: "roam around", exp: "ترجمة الجملة: طلبت منهم ألا يتجولوا بلا هدف حول مبنى المدرسة بعد الدرس.<br>السبب: المشي حول المبنى بلا فائدة يناسبه فعل (roam around)." },
+    { q: "Even though we were from different countries, we felt a strong __________ in the class.", options: ["sense of community", "migration", "hierarchy", "denial"], answer: "sense of community", exp: "ترجمة الجملة: على الرغم من أننا من دول مختلفة، شعرنا بانتماء قوي للمجتمع في الفصل.<br>السبب: الشعور بالترابط بين مجموعة هو ما يعرف بـ (sense of community)." },
+    { q: "When we understand each other's feelings, we become more __________.", options: ["biased", "sympathetic", "imaginary", "nomadic"], answer: "sympathetic", exp: "ترجمة الجملة: عندما نفهم مشاعر بعضنا البعض، نصبح أكثر تعاطفاً.<br>السبب: تفهم المشاعر يجعلنا متعاطفين أي (sympathetic)." },
+    { q: "She refuses new ideas immediately because she is too __________ to think objectively.", options: ["sympathetic", "biased", "remarkable", "indigenous"], answer: "biased", exp: "ترجمة الجملة: إنها ترفض الأفكار الجديدة فوراً لأنها متحيزة جداً لدرجة تمنعها من التفكير بموضوعية.<br>السبب: الشخص الذي لا يفكر بموضوعية يكون (biased) أي متحيز لأفكاره المسبقة." },
+    { q: "His plan sounded hypothetical at first, but the results were surprisingly __________.", options: ["imaginary", "remarkable", "biased", "settled"], answer: "remarkable", exp: "ترجمة الجملة: خطته بدت افتراضية في البداية، لكن النتائج كانت استثنائية بشكل مدهش.<br>السبب: النتائج المفاجئة والجيدة جداً توصف بأنها (remarkable)." },
+    { q: "Instead of showing self-interest, they decided to show real __________ and help us.", options: ["migration", "solidarity", "denial", "hierarchy"], answer: "solidarity", exp: "ترجمة الجملة: بدلاً من إظهار المصلحة الذاتية، قرروا إظهار تضامن حقيقي ومساعدتنا.<br>السبب: مساعدة الغير والاتحاد معهم هو عكس الأنانية، ويسمى (solidarity)." },
+    { q: "Although she looked serious, she was actually joking and her anger was only __________.", options: ["imaginary", "in disguise", "remarkable", "sympathetic"], answer: "in disguise", exp: "ترجمة الجملة: بالرغم من أنها بدت جادة، إلا أنها كانت تمازح في الواقع وغضبها كان مجرد تخفٍّ (تنكر).<br>السبب: الغضب الزائف الذي يخفي وراءه مزاحاً يعتبر (in disguise)." },
+    { q: "He wanted us to stop talking and __________ the lesson immediately.", options: ["hang around", "get on with", "roam", "dismiss"], answer: "get on with", exp: "ترجمة الجملة: لقد أراد منا أن نتوقف عن التحدث ونستمر في الدرس فوراً.<br>السبب: الاستمرار في الدرس أو العمل هو معنى (get on with)." },
+    { q: "These animals move long distances every year, while those stay __________ in one place.", options: ["nomadic", "settled", "remarkable", "biased"], answer: "settled", exp: "ترجمة الجملة: تتحرك هذه الحيوانات مسافات طويلة كل عام، بينما تبقى تلك مستقرة في مكان واحد.<br>السبب: البقاء في مكان واحد دون تنقل يعبر عن كلمة (settled)." },
+    { q: "If we respect cultural diversity, we usually become more __________ towards others.", options: ["sympathetic", "imaginary", "stuck", "biased"], answer: "sympathetic", exp: "ترجمة الجملة: إذا احترمنا التنوع الثقافي، فإننا عادة نصبح أكثر تعاطفاً وتفهماً تجاه الآخرين.<br>السبب: احترام ثقافات الغير يؤدي لفهمهم والتعاطف معهم (sympathetic)." },
+    { q: "Instead of helping her friend, she laughed at her. This shows a lack of __________.", options: ["empathy", "hierarchy", "migration", "solidarity"], answer: "empathy", exp: "ترجمة الجملة: بدلاً من مساعدة صديقتها، ضحكت عليها. هذا يظهر نقصاً في التعاطف والإحساس بالآخر.<br>السبب: السخرية بدلاً من المساعدة هي غياب للتعاطف أو الـ (empathy)." },
+    { q: "The girl tried to explain the truth, but her friend continued to __________ it.", options: ["dismiss", "deny", "roam", "stack"], answer: "deny", exp: "ترجمة الجملة: حاولت الفتاة أن تشرح الحقيقة، لكن صديقتها استمرت في إنكارها.<br>السبب: إنكار الحقيقة ورفضها هو المعنى الدقيق لفعل (deny)." },
+    { q: "A good society is one where we respect each other and show __________ all the time.", options: ["hierarchy", "altruism", "empathy", "solidarity"], answer: "solidarity", exp: "ترجمة الجملة: المجتمع الجيد هو الذي نحترم فيه بعضنا البعض ونظهر التضامن طوال الوقت.<br>السبب: الاحترام والدعم المتبادل داخل المجتمع يعبر عن الـ (solidarity)." }
+  ];
+
+  // ======================= DATA FOR COMPLETE FROM BOX =======================
+  const completeFromBoxData = [
+    {
+      words: ["hang around", "get on with", "centre of attention", "self-interest"],
+      text: "Last week, the students were working on a difficult group project. At the beginning, everyone was excited, but after some time a few students stopped working and began to {0} instead of helping their classmates. The class leader tried to encourage them to {1} the work because the project was very important. However, one student only cared about his own {2} and refused to help the group. In the end, the quiet students finished the project successfully, and they became the {3} when the teacher praised them.",
+      answers: [
+        { word: "hang around", exp: "يَتَسَكَّع / يَنْتَظِر بِلَا هَدَف: لأنهم توقفوا عن العمل وبدأوا يضيعون الوقت بدلاً من مساعدة زملائهم." },
+        { word: "get on with", exp: "يُوَاصِل / يَسْتَمِرّ فِي: قائد الفصل حاول تشجيعهم على مواصلة العمل لأن المشروع كان مهماً." },
+        { word: "self-interest", exp: "الْمَصْلَحَة الذَّاتِيَّة: لأن هذا الطالب اهتم بمصلحته فقط ورفض مساعدة المجموعة." },
+        { word: "centre of attention", exp: "مَحَطّ الِانْتِبَاه: الطلاب الهادئون أنهوا العمل بنجاح فأصبحوا محط الأنظار عندما مدحهم المعلم." }
+      ]
+    },
+    {
+      words: ["migration", "remarkable", "nomadic", "indigenous"],
+      text: "Many people believe that {0} only happens when people move to another country, but this is not always true. Some animals live a {1} lifestyle and move from place to place every year. Scientists recently discovered something really {2} about this behaviour, and it completely changed what they used to believe. In some areas, {3} communities are still trying to protect their traditional way of life.",
+      answers: [
+        { word: "migration", exp: "الْهِجْرَة: يعتقد الكثيرون أن الهجرة تحدث فقط عندما ينتقل البشر لبلد آخر." },
+        { word: "nomadic", exp: "مُتَنَقِّل / بَدَوِيّ: بعض الحيوانات تعيش أسلوب حياة متنقل (كالبدو) حيث تنتقل من مكان لمكان." },
+        { word: "remarkable", exp: "مُلْفِتٌ لِلنَّظَر / اسْتِثْنَائِيّ: اكتشف العلماء شيئاً استثنائياً وملفتاً للنظر غيّر معتقداتهم." },
+        { word: "indigenous", exp: "أَصْلِيّ / مَحَلِّيّ: في بعض المناطق، لا تزال المجتمعات الأصلية تحاول حماية أسلوب حياتها التقليدي." }
+      ]
+    },
+    {
+      words: ["dismiss", "deny", "roam around", "remarkable", "performance"], // remarkable is a distractor here
+      text: "During the school festival, a group of students prepared a {0} that surprised everyone. After the show, some students decided to {1} the school yard instead of going back to class. When the teacher asked them to return, one student tried to {2} that he was outside, while another student tried to {3} the whole problem completely.",
+      answers: [
+        { word: "performance", exp: "أَدَاء / عَرْض: أعد الطلاب عرضاً فاجأ الجميع أثناء مهرجان المدرسة." },
+        { word: "roam around", exp: "يَتَجَوَّل: قرر بعض الطلاب التجول في فناء المدرسة بدلاً من العودة." },
+        { word: "deny", exp: "يُنْكِر: حاول أحد الطلاب إنكار وجوده بالخارج." },
+        { word: "dismiss", exp: "يَرْفُض / يَتَجَاهَل: طالب آخر حاول تجاهل المشكلة ورفض الفكرة بالكامل." }
+      ]
+    },
+    {
+      words: ["empathy", "solidarity", "self-interest", "sympathetic"],
+      text: "In many schools, students spend time together after lessons, and this can create a strong feeling of {0} in the class. When students understand each other's feelings, they develop real {1} and become more {2} towards others. However, problems start when some students think only about their own {3} and refuse to help their classmates.",
+      answers: [
+        { word: "solidarity", exp: "التَّضَامُن: قضاء الوقت معاً يخلق شعوراً قوياً بالتضامن والاتحاد في الفصل." },
+        { word: "empathy", exp: "التَّعَاطُف / الْإِحْسَاسُ بِالْآخَر: عندما يفهم الطلاب مشاعر بعضهم، فإنهم يطورون إحساساً حقيقياً بالآخر." },
+        { word: "sympathetic", exp: "مُتَعَاطِف: هذا يجعلهم أكثر تعاطفاً ولطفاً تجاه الآخرين." },
+        { word: "self-interest", exp: "الْمَصْلَحَة الذَّاتِيَّة: تبدأ المشاكل عندما يفكر البعض بأنانية (في مصلحتهم الشخصية) ويرفضون المساعدة." }
+      ]
+    }
+  ];
+
+  function checkNoteQuiz(btn) {
+      const parent = btn.parentElement;
+      const buttons = parent.querySelectorAll('button');
+      buttons.forEach(b => b.disabled = true); 
+      
+      if(btn.dataset.correct === 'true') {
+          btn.style.background = 'var(--neon-green)';
+          btn.style.color = '#000';
+          btn.style.borderColor = 'var(--neon-green)';
+          btn.textContent += ' ✅';
+      } else {
+          btn.style.background = 'var(--neon-pink)';
+          btn.style.color = '#fff';
+          btn.style.borderColor = 'var(--neon-pink)';
+          btn.textContent += ' ❌';
+          buttons.forEach(b => {
+              if(b.dataset.correct === 'true') {
+                  b.style.borderColor = 'var(--neon-green)';
+                  b.style.color = 'var(--neon-green)';
+              }
+          });
+      }
+  }
+
+  // ======================= LOGIC =======================
+  
+  const IMG_CACHE_PREFIX = 'mrmoheb_base64_h3p_u7_';
+  const PIXABAY_API_KEY = '55174889-4beb6fc649c3c3d196c624ce0';
+  let difficultWords = JSON.parse(localStorage.getItem('mrmoheb_diff_h3p_u7') || '[]');
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let correctPronunciations = 0, incorrectPronunciations = 0;
+
+  function toKey(term){ return IMG_CACHE_PREFIX + term.toLowerCase(); }
+  function readCache(term){ try { return localStorage.getItem(toKey(term)); } catch(e){ return null; } }
+  function writeCache(term, dataUrl){ try { localStorage.setItem(toKey(term), dataUrl); } catch(e){} }
+
+  async function searchPixabay(term, isReload = false) {
+    const url = `https://pixabay.com/api/?key=${PIXABAY_API_KEY}&q=${encodeURIComponent(term)}&image_type=photo&orientation=horizontal&safesearch=true&per_page=15`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('API Error');
+    const data = await res.json();
+    if (!data.hits || data.hits.length === 0) throw new Error('No results');
+    let index = isReload ? Math.floor(Math.random() * data.hits.length) : 0;
+    return data.hits[index].webformatURL;
+  }
+
+  async function blobToDataUrl(blob){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob);
+    });
+  }
+
+  async function getRealImageBase64(term, forcePixabay = false, isReload = false) {
+    const cached = readCache(term);
+    if (cached && !isReload) return cached; 
+    try {
+        const finalUrl = await searchPixabay(term, isReload);
+        const res = await fetch(finalUrl, { cache: 'no-store' });
+        const blob = await res.blob();
+        const dataUrl = await blobToDataUrl(blob);
+        writeCache(term, dataUrl);
+        return dataUrl;
+    } catch(e) {
+        return `data:image/svg+xml;charset=UTF-8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150"><rect width="200" height="150" fill="%231f2730"/><text x="50%" y="50%" fill="%2300ffff" font-size="24" font-family="sans-serif" dominant-baseline="middle" text-anchor="middle">${term.substring(0,10)}</text></svg>`;
+    }
+  }
+
+  async function hydrateImagesForAllCards(){
+    const cards = Array.from(document.querySelectorAll('.word-card'));
+    const bar = document.getElementById('progressBar');
+    let done = 0;
+    const updateBar = () => { bar.style.width = `${Math.round((done / Math.max(cards.length,1))*100)}%`; };
+    updateBar();
+    for (const card of cards){
+      const term = card.dataset.en;
+      const imgEl = card.querySelector('img');
+      const status = card.querySelector('.img-status');
+      status.textContent = 'Loading...';
+      try {
+        const dataUrl = await getRealImageBase64(term);
+        imgEl.src = dataUrl;
+        status.textContent = 'Done ✓';
+      } catch(e){ status.textContent = 'Fail ↻'; }
+      done++; updateBar();
+      if(done < cards.length) await new Promise(r=>setTimeout(r, 100));
+    }
+    setTimeout(() => { document.querySelector('.progress').style.display = 'none'; }, 1000);
+  }
+
+  function openTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      event.currentTarget.classList.add('active');
+      stopReading(); 
+  }
+
+  function playNativeVictorySound() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return; 
+      const ctx = new AudioContext();
+      const notes = [523.25, 659.25, 783.99, 1046.50]; 
+      const startTime = ctx.currentTime;
+
+      notes.forEach((freq, index) => {
+          const osc = ctx.createOscillator();
+          const gainNode = ctx.createGain();
+          osc.type = 'triangle'; 
+          osc.frequency.setValueAtTime(freq, startTime + (index * 0.15));
+          gainNode.gain.setValueAtTime(0, startTime + (index * 0.15));
+          gainNode.gain.linearRampToValueAtTime(0.3, startTime + (index * 0.15) + 0.05);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + (index * 0.15) + 0.5);
+          osc.connect(gainNode); gainNode.connect(ctx.destination);
+          osc.start(startTime + (index * 0.15)); osc.stop(startTime + (index * 0.15) + 0.5);
+      });
+  }
+
+  function triggerExplosion() {
+      playNativeVictorySound();
+      const colors = ['#ff00c1', '#00ffff', '#39ff14', '#ffff00'];
+      for (let i = 0; i < 60; i++) {
+          createExplosionParticle(colors[Math.floor(Math.random() * colors.length)], 'left');
+          createExplosionParticle(colors[Math.floor(Math.random() * colors.length)], 'right');
+      }
+  }
+
+  function createExplosionParticle(color, side) {
+      const confetti = document.createElement('div');
+      confetti.style.position = 'fixed'; confetti.style.bottom = '-10px';
+      confetti.style.left = side === 'left' ? (Math.random() * 10 + '%') : (90 - Math.random() * 10 + '%');
+      confetti.style.width = Math.random() * 10 + 5 + 'px'; confetti.style.height = Math.random() * 20 + 10 + 'px';
+      confetti.style.backgroundColor = color; confetti.style.zIndex = '999999'; confetti.style.pointerEvents = 'none';
+      document.body.appendChild(confetti);
+      const xMove = side === 'left' ? (Math.random() * 60 + 10) + 'vw' : (-Math.random() * 60 - 10) + 'vw';
+      const yMove = (-Math.random() * 100 - 40) + 'vh';
+      const animation = confetti.animate([
+          { transform: `translate3d(0,0,0) rotate(0deg)`, opacity: 1 },
+          { transform: `translate3d(${xMove}, ${yMove}, 0) rotate(${Math.random()*1080}deg)`, opacity: 0 }
+      ], { duration: Math.random() * 1500 + 1000, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      animation.onfinish = () => confetti.remove();
+  }
+
+  function renderPractice() {
+      const container = document.getElementById('practice-container');
+      container.innerHTML = '';
+      practiceQuestions.forEach((pq, index) => {
+          const card = document.createElement('div');
+          card.className = 'practice-q-card';
+          card.dataset.answered = "false";
+          
+          const qText = document.createElement('div');
+          qText.className = 'practice-q-text';
+          qText.innerHTML = `${index + 1}. ${pq.q}`;
+          
+          const grid = document.createElement('div');
+          grid.className = 'options-grid';
+          
+          const feedback = document.createElement('div');
+          feedback.className = 'practice-feedback';
+
+          pq.options.forEach(opt => {
+              const btn = document.createElement('button');
+              btn.className = 'option-btn';
+              btn.textContent = opt;
+              btn.onclick = () => {
+                  if(card.dataset.answered === "true") return; 
+                  card.dataset.answered = "true";
+                  
+                  if(opt === pq.answer) {
+                      btn.classList.add('correct');
+                      card.dataset.correct = "true";
+                      feedback.innerHTML = `Excellent! 👏<br><span>${pq.exp}</span>`;
+                      feedback.style.color = 'var(--neon-green)';
+                      triggerExplosion();
+                  } else {
+                      btn.classList.add('wrong');
+                      card.dataset.correct = "false";
+                      feedback.innerHTML = `Wrong! Correct answer: ${pq.answer}<br><span>${pq.exp}</span>`;
+                      feedback.style.color = 'var(--neon-pink)';
+                      Array.from(grid.children).forEach(b => { if(b.textContent === pq.answer) b.classList.add('correct-hint'); });
+                  }
+                  feedback.style.display = 'block';
+              };
+              grid.appendChild(btn);
+          });
+          card.appendChild(qText); card.appendChild(grid); card.appendChild(feedback);
+          container.appendChild(card);
+      });
+
+      const submitBtn = document.createElement('button');
+      submitBtn.textContent = 'Finish Practice & Get Certificate 🏆';
+      submitBtn.className = 'submit-practice-btn';
+      submitBtn.onclick = showPracticeCertificate;
+      container.appendChild(submitBtn);
+
+      const certDiv = document.createElement('div');
+      certDiv.id = 'practice-certificate'; certDiv.style.display = 'none';
+      container.appendChild(certDiv);
+  }
+
+  function showPracticeCertificate() {
+      const cards = document.querySelectorAll('.practice-q-card');
+      let answered = 0, correct = 0;
+      cards.forEach(c => { if(c.dataset.answered === "true") { answered++; if(c.dataset.correct === "true") correct++; } });
+
+      if(answered < practiceQuestions.length) { alert('Sorry! Please answer all questions to get your certificate.'); return; }
+
+      const userName = document.getElementById('userName').value.trim() || 'English Hero';
+      const total = practiceQuestions.length;
+      const percentage = Math.round((correct / total) * 100);
+      let message = '', trophy = '';
+      
+      if (percentage === 100) { message = 'Absolute Champion! Perfect Score! 🌟'; trophy = '🏆🏆🏆'; triggerExplosion(); setTimeout(triggerExplosion, 800); } 
+      else if (percentage >= 80) { message = 'Awesome! Excellent Performance! 👏'; trophy = '🥇'; triggerExplosion(); } 
+      else if (percentage >= 50) { message = 'Good job! You tried hard, but you can do better! 👍'; trophy = '🥈'; } 
+      else { message = 'Not bad! This is just the beginning, review and try again! 💪'; trophy = '🥉'; }
+
+      const certDiv = document.getElementById('practice-certificate');
+      certDiv.innerHTML = `
+          <div class="certificate">
+              <div class="cert-title">Certificate of Achievement</div>
+              <div class="trophy-icon">${trophy}</div>
+              <div style="font-size: 1.2rem; color: #ccc;">Proudly presented to</div>
+              <div class="cert-name">${userName}</div>
+              <div class="cert-score">Score: ${correct} / ${total} (${percentage}%)</div>
+              <div class="cert-message">${message}</div>
+              <div style="font-size: 1rem; color: #888; margin-top: 15px;">Mr. Moheb Mousa - York Choices 3 Prep</div>
+          </div>
+      `;
+      certDiv.style.display = 'block';
+      certDiv.scrollIntoView({ behavior: 'smooth' });
+      document.querySelector('.submit-practice-btn').style.display = 'none';
+  }
+  
+  // ======================= COMPLETE FROM BOX RENDERER =======================
+  let currentlySelectedWord = null;
+  let currentlySelectedBtn = null;
+
+  function renderCompleteFromBox() {
+      const container = document.getElementById('complete-box-container');
+      container.innerHTML = '';
+      
+      completeFromBoxData.forEach((block, index) => {
+          const card = document.createElement('div');
+          card.className = 'complete-card';
+          
+          const box = document.createElement('div');
+          box.className = 'word-box';
+          block.words.forEach(w => {
+              const wBtn = document.createElement('div');
+              wBtn.className = 'draggable-word';
+              wBtn.textContent = w;
+              wBtn.onclick = () => {
+                  if (wBtn.classList.contains('used')) return;
+                  if (currentlySelectedBtn) {
+                      currentlySelectedBtn.classList.remove('selected');
+                  }
+                  if (currentlySelectedBtn === wBtn) {
+                      // Deselect if clicked again
+                      currentlySelectedWord = null;
+                      currentlySelectedBtn = null;
+                  } else {
+                      // Select new word
+                      wBtn.classList.add('selected');
+                      currentlySelectedWord = w;
+                      currentlySelectedBtn = wBtn;
+                  }
+              };
+              box.appendChild(wBtn);
+          });
+          
+          const textArea = document.createElement('div');
+          textArea.className = 'complete-text';
+          
+          let htmlText = block.text;
+          block.answers.forEach((ans, i) => {
+              const blankSpan = `<span class="blank-space" data-answer="${ans.word}" data-exp="${ans.exp}" id="blank-${index}-${i}"></span>`;
+              htmlText = htmlText.replace(`{${i}}`, blankSpan);
+          });
+          textArea.innerHTML = htmlText;
+          
+          const feedback = document.createElement('div');
+          feedback.className = 'complete-feedback';
+          feedback.id = `complete-feedback-${index}`;
+          
+          card.appendChild(box);
+          card.appendChild(textArea);
+          card.appendChild(feedback);
+          container.appendChild(card);
+      });
+      
+      // Events for Blanks
+      document.querySelectorAll('.blank-space').forEach(blank => {
+          blank.addEventListener('click', function() {
+              if (this.classList.contains('filled')) return; // Ignore if already filled
+              
+              if (!currentlySelectedWord) {
+                  alert("يرجى الضغط على كلمة من الصندوق باللون الأزرق أعلى القطعة أولاً لتحديدها، ثم اضغط هنا.");
+                  return;
+              }
+              
+              const correctAnswer = this.getAttribute('data-answer');
+              if (currentlySelectedWord === correctAnswer) {
+                  // إجابة صحيحة
+                  this.classList.add('filled');
+                  this.textContent = correctAnswer;
+                  const exp = this.getAttribute('data-exp');
+                  
+                  const card = this.closest('.complete-card');
+                  const feedback = card.querySelector('.complete-feedback');
+                  feedback.innerHTML = `<span>إجابة صحيحة ✅: ( ${correctAnswer} )</span> ${exp}`;
+                  feedback.style.display = 'block';
+                  
+                  if(typeof triggerExplosion === 'function') triggerExplosion();
+                  
+                  currentlySelectedBtn.classList.add('used');
+                  currentlySelectedBtn.classList.remove('selected');
+                  currentlySelectedWord = null;
+                  currentlySelectedBtn = null;
+                  
+              } else {
+                  // إجابة خاطئة
+                  this.classList.add('error-shake');
+                  setTimeout(() => this.classList.remove('error-shake'), 400);
+                  
+                  // optional: play error sound if available
+                  const feedback = this.closest('.complete-card').querySelector('.complete-feedback');
+                  feedback.innerHTML = `<span style="color:var(--neon-pink);">إجابة خاطئة ❌</span> الكلمة المحددة لا تناسب هذا الفراغ، حاول مرة أخرى!`;
+                  feedback.style.display = 'block';
+                  feedback.style.borderColor = 'var(--neon-pink)';
+                  setTimeout(() => { feedback.style.borderColor = 'var(--neon-green)'; }, 2000);
+              }
+          });
+      });
+  }
+
+  let isReading = false, readingQueue = [], currentHighlightElement = null, repeatCount = 2, speechRate = 1.0, spellingRate = 0.4;
+  
+  function toggleDifficult(card, btn) {
+      const en = card.dataset.en;
+      if (difficultWords.includes(en)) {
+          difficultWords = difficultWords.filter(w => w !== en); btn.classList.remove('active-star');
+      } else { difficultWords.push(en); btn.classList.add('active-star'); }
+      localStorage.setItem('mrmoheb_diff_h3p_u7', JSON.stringify(difficultWords));
+  }
+
+  function startVoiceLab(card) {
+      if(!SpeechRec) { alert('Sorry, your browser does not support the microphone feature.'); return; }
+      const targetWord = card.dataset.en.toLowerCase().replace(/[^a-z\s]/g, '').trim();
+      const feedbackEl = card.querySelector('.voice-feedback');
+      feedbackEl.textContent = "Listening... say the word 🎤"; feedbackEl.className = 'voice-feedback';
+
+      const rec = new SpeechRec(); rec.lang = 'en-US';
+      rec.onresult = (e) => {
+          const spoken = e.results[0][0].transcript.toLowerCase().replace(/[^a-z\s]/g, '').trim();
+          if(spoken === targetWord || spoken.includes(targetWord) || targetWord.includes(spoken)) {
+              feedbackEl.textContent = `Perfect! ✅ (${spoken})`; feedbackEl.classList.add('success');
+              triggerExplosion(); correctPronunciations++; document.getElementById('correct-count').textContent = correctPronunciations;
+          } else {
+              feedbackEl.textContent = `Try Again ❌ (Heard: ${spoken})`; feedbackEl.classList.add('error');
+              speak(targetWord, 'en-US', () => {}, 0.85); incorrectPronunciations++; document.getElementById('incorrect-count').textContent = incorrectPronunciations;
+          }
+      };
+      rec.start();
+  }
+
+  async function reloadCardImage(card){
+    const term = card.dataset.en; 
+    try { localStorage.removeItem(toKey(term)); } catch(e){}
+    const status = card.querySelector('.img-status'); status.textContent = 'Reloading...';
+    try { const dataUrl = await getRealImageBase64(term, true, true); card.querySelector('img').src = dataUrl; status.textContent = '✓'; } catch(e){ status.textContent = 'x'; }
+  }
+
+  function speak(text, lang = 'en-US', cb = () => {}, forceRate = null) {
+      if (!window.speechSynthesis) return;
+      const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = (forceRate !== null) ? forceRate : speechRate; u.onend = cb; window.speechSynthesis.speak(u);
+  }
+  function highlightElement(el) {
+      if (currentHighlightElement) currentHighlightElement.classList.remove('highlight');
+      if (el) { el.classList.add('highlight'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); currentHighlightElement = el; } else currentHighlightElement = null;
+  }
+  function stopReading() {
+      isReading = false; window.speechSynthesis && window.speechSynthesis.cancel(); readingQueue = []; highlightElement(null);
+      document.getElementById('readAllBtn').textContent = 'قراءة محتوى التبويب المفتوح';
+      document.querySelectorAll('.read-table-btn').forEach(btn => btn.textContent = 'Read Table');
+  }
+  function playQueue() {
+      if (!isReading || readingQueue.length === 0) { stopReading(); return; }
+      const { el, text, lang, rate } = readingQueue.shift(); highlightElement(el); speak(text, lang, playQueue, rate || null);
+  }
+    function startReading(elements, btn, isTable = false) {
+    if (isReading) { stopReading(); return; }
+    btn.textContent = 'إيقاف القراءة'; isReading = true; readingQueue = [];
+    
+    elements.forEach(el => {
+      if (isTable) {
+        const cells = el.querySelectorAll('td');
+        for (let i = 0; i < repeatCount; i++) { 
+          cells.forEach((cell) => { 
+            const spans = cell.querySelectorAll('span[lang]');
+            if (spans.length > 0) {
+              spans.forEach(span => {
+                const text = span.textContent.trim();
+                if (text) {
+                  const lang = span.getAttribute('lang') === 'en' ? 'en-US' : 'ar-EG';
+                  readingQueue.push({ el: span, text: text, lang: lang }); 
+                }
+              });
+            } else {
+              const text = cell.textContent.trim(); 
+              if (text) { 
+                const hasEnglishText = /[a-zA-Z]/.test(text) && !/[\u0600-\u06FF]/.test(text);
+                const isExplicitlyEnglish = cell.getAttribute('lang') === 'en';
+                const lang = (isExplicitlyEnglish || hasEnglishText) ? 'en-US' : 'ar-EG'; 
+                readingQueue.push({ el: cell, text: text, lang: lang }); 
+              }
+            }
+          }); 
+        }
+      } else {
+        const en = el.dataset.en, ar = el.dataset.ar;
+        for (let i = 0; i < repeatCount; i++) { 
+          readingQueue.push({ el, text: ar, lang: 'ar-EG' }); 
+          readingQueue.push({ el, text: en, lang: 'en-US' }); 
+        }
+      }
+    });
+    playQueue();
+  }
+
+  function startMemoriesReading(elements, btn) {
+    if (isReading) { stopReading(); return; }
+    btn.textContent = 'إيقاف المراجعة'; isReading = true; readingQueue = [];
+    elements.forEach(el => {
+      const en = el.dataset.en, ar = el.dataset.ar, en_spelled = en.split('').join(', '); 
+      for (let i = 0; i < 4; i++) {
+        readingQueue.push({ el, text: en, lang: 'en-US' }); readingQueue.push({ el, text: ar, lang: 'ar-EG' }); readingQueue.push({ el, text: ar, lang: 'ar-EG' }); readingQueue.push({ el, text: en, lang: 'en-US' }); readingQueue.push({ el, text: en_spelled, lang: 'en-US', rate: spellingRate });
+      }
+    });
+    playQueue();
+  }
+  function startQuickReviewReading(elements, btn) {
+    if (isReading) { stopReading(); return; }
+    btn.textContent = 'إيقاف المراجعة السريعة'; isReading = true; readingQueue = [];
+    elements.forEach(el => {
+      const en = el.dataset.en, ar = el.dataset.ar;
+      for (let i = 0; i < 2; i++) { readingQueue.push({ el, text: ar, lang: 'ar-EG' }); readingQueue.push({ el, text: en, lang: 'en-US' }); readingQueue.push({ el, text: en, lang: 'en-US' }); readingQueue.push({ el, text: ar, lang: 'ar-EG' }); }
+    });
+    playQueue();
+  }
+  function getActiveVisibleCards() { const activeTab = document.querySelector('.tab-content.active'); if(!activeTab) return []; return [...activeTab.querySelectorAll('.word-card')].filter(c => c.style.display !== 'none'); }
+
+  window.addEventListener('load', () => {
+      const defBody = document.querySelector('#definitions-table tbody'); definitions.forEach(i => defBody.innerHTML += `<tr><td lang="en">${i.word}</td><td>${i.ar}</td><td><span lang="en">${i.definition}</span><span class="translated-def" lang="ar">${i.defAr}</span></td></tr>`);
+      const verbsBody = document.querySelector('#verbs-table tbody'); verbsList.forEach(i => verbsBody.innerHTML += `<tr><td>${i.ar}</td><td lang="en">${i.present}</td><td lang="en">${i.past}</td><td lang="en">${i.pp}</td></tr>`);
+      const synBody = document.querySelector('#syn-table tbody'); synAnt.forEach(i => synBody.innerHTML += `<tr><td lang="en">${i.word}</td><td lang="en">${i.syn}</td><td lang="en">${i.ant}</td></tr>`);
+      const colBody = document.querySelector('#collocations-table tbody'); collocations.forEach(i => colBody.innerHTML += `<tr><td lang="en">${i.en}</td><td>${i.ar}</td></tr>`);
+      const derivBody = document.querySelector('#derivatives-table tbody'); derivatives.forEach(i => derivBody.innerHTML += `<tr><td lang="en">${i.verb}</td><td lang="en">${i.noun}</td><td lang="en">${i.adj}</td></tr>`);
+
+      vocabulary.forEach(w => {
+          const isFav = difficultWords.includes(w.en) ? 'active-star' : '';
+          const html = `
+              <div class="card-tools">
+                <button class="tool-btn btn-mic" title="Mic">🎤</button>
+                <button class="tool-btn btn-star ${isFav}" title="Star">⭐</button>
+                <button class="tool-btn reload-btn" title="Reload">↻</button>
+              </div>
+              <span class="img-status">...</span>
+              <img alt="${w.en}" loading="lazy">
+              <p class="arabic-word">${w.ar}</p>
+              <h3>${w.en}</h3>
+              <div class="voice-feedback"></div>
+              <div class="card-mini-actions">
+                <button class="btn-play-here">▶️ قراءة</button>
+                <button class="btn-memo-here">🧠 تحفيظ</button>
+                <button class="btn-review-here">⚡ مراجعة</button>
+              </div>`;
+          
+          const cAll = document.createElement('div'); cAll.className = 'word-card'; cAll.dataset.en = w.en; cAll.dataset.ar = w.ar; cAll.innerHTML = html; document.getElementById('grid-all').appendChild(cAll);
+          const cSpec = document.createElement('div'); cSpec.className = 'word-card'; cSpec.dataset.en = w.en; cSpec.dataset.ar = w.ar; cSpec.innerHTML = html; if(document.getElementById('grid-'+w.type)) document.getElementById('grid-'+w.type).appendChild(cSpec);
+      });
+      document.getElementById('total-words-count').textContent = vocabulary.length;
+
+      document.querySelectorAll('.word-card').forEach(c => {
+          c.addEventListener('click', () => { if(isReading){ stopReading(); setTimeout(()=>startReading([c], {textContent:''}),100); } else { startReading([c], {textContent:''}); } });
+          c.querySelector('.btn-mic').addEventListener('click', e => { e.stopPropagation(); startVoiceLab(c); });
+          c.querySelector('.btn-star').addEventListener('click', e => { 
+              e.stopPropagation(); toggleDifficult(c, e.target); 
+              const term = c.dataset.en; const isStarred = difficultWords.includes(term);
+              document.querySelectorAll(`.word-card[data-en="${term}"] .btn-star`).forEach(btn => isStarred ? btn.classList.add('active-star') : btn.classList.remove('active-star'));
+          });
+          c.querySelector('.reload-btn').addEventListener('click', e => { e.stopPropagation(); reloadCardImage(c); });
+          
+          c.querySelector('.btn-play-here').addEventListener('click', e => { e.stopPropagation(); const vis = getActiveVisibleCards(); const idx = vis.indexOf(c); if(idx !== -1) startReading(vis.slice(idx), document.getElementById('readAllBtn')); });
+          c.querySelector('.btn-memo-here').addEventListener('click', e => { e.stopPropagation(); const vis = getActiveVisibleCards(); const idx = vis.indexOf(c); if(idx !== -1) startMemoriesReading(vis.slice(idx), document.getElementById('memoriesBtn')); });
+          c.querySelector('.btn-review-here').addEventListener('click', e => { e.stopPropagation(); const vis = getActiveVisibleCards(); const idx = vis.indexOf(c); if(idx !== -1) startQuickReviewReading(vis.slice(idx), document.getElementById('quickReviewBtn')); });
+      });
+
+      // استدعاء دالة عرض التدريبات المضافة حديثاً بالإضافة للتدريبات القديمة
+      renderPractice();
+      renderCompleteFromBox();
+
+      document.getElementById('searchInput').addEventListener('input', e => { const term = e.target.value.toLowerCase().trim(); document.querySelectorAll('.word-card').forEach(c => c.style.display = c.dataset.en.toLowerCase().includes(term) ? 'flex' : 'none'); });
+      document.getElementById('reviewDiffBtn').addEventListener('click', () => {
+          openTab('tab-all'); const cards = document.querySelectorAll('#tab-all .word-card'); let hasDiff = false;
+          cards.forEach(c => { if(difficultWords.includes(c.dataset.en)) { c.style.display = 'flex'; hasDiff = true; } else { c.style.display = 'none'; } });
+          if(!hasDiff) { alert('No difficult words saved yet.'); cards.forEach(c => c.style.display = 'flex'); }
+      });
+      document.getElementById('readAllBtn').addEventListener('click', e => startReading(getActiveVisibleCards(), e.target));
+      document.getElementById('memoriesBtn').addEventListener('click', e => startMemoriesReading(getActiveVisibleCards(), e.target));
+      document.getElementById('quickReviewBtn').addEventListener('click', e => startQuickReviewReading(getActiveVisibleCards(), e.target));
+      document.querySelectorAll('.read-table-btn').forEach(b => b.addEventListener('click', e => { const rows = [...document.getElementById(e.target.dataset.section).querySelectorAll('tbody tr')]; startReading(rows, e.target, true); }));
+      document.getElementById('speedSlider').addEventListener('input', e => { speechRate = parseFloat(e.target.value); document.getElementById('speedValue').textContent = `سرعة القراءة: ${speechRate.toFixed(1)}x`; });
+      document.getElementById('spellingSpeedSlider').addEventListener('input', e => { spellingRate = parseFloat(e.target.value); document.getElementById('spellingSpeedValue').textContent = `سرعة التهجئة: ${spellingRate.toFixed(1)}x`; });
+      document.getElementById('modeToggleBtn').addEventListener('click', () => document.body.classList.toggle('light-mode'));
+      document.getElementById('repeatToggleBtn').addEventListener('click', e => { repeatCount = (repeatCount % 3) + 1; e.target.textContent = `تكرار: ${repeatCount} مرة`; });
+
+      document.getElementById('start-learning-btn').addEventListener('click', () => {
+          if(document.getElementById('userName').value.trim() && document.getElementById('userGroup').value.trim()){
+              document.getElementById('welcome-modal-overlay').classList.add('hidden'); hydrateImagesForAllCards();
+          } else { document.getElementById('modal-error-msg').style.display='block'; }
+      });
+      const dInput = document.getElementById('userDate'); if(dInput) dInput.valueAsDate = new Date();
+      document.getElementById('stop-reading-btn').addEventListener('click', stopReading);
+  });
+</script>
+</body>
+</html>

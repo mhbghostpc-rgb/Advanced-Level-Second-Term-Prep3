@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>York 3 - Unit 6 | Vocabulary & Practice</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/page-guard.js"></script>
+  <script>
+    window.PageGuard.guardMainPage();
+  </script>
+  <style>
+    :root {
+      --neon-pink: #ff00c1;
+      --neon-blue: #00ffff;
+      --neon-green: #39ff14;
+      --dark-bg: #0d1117;
+      --card-bg: #161b22;
+      --text-color: #f0f6fc;
+      --highlight-color: #ffff00;
+      --transition-speed: 0.3s;
+    }
+    body.light-mode {
+      --dark-bg: #f0f6fc;
+      --card-bg: #fff;
+      --text-color: #0d1117;
+      --neon-pink: #d6009a;
+      --neon-blue: #00f;
+      --neon-green: #080;
+      --highlight-color: #ffcc00;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; text-align: right; }
+    body { 
+        background-color: var(--dark-bg);
+        color: var(--text-color); 
+        padding: 20px; 
+        transition: background-color .5s, color .5s; 
+        background-image: linear-gradient(45deg, var(--dark-bg) 0%, #2c3e50 100%);
+        overflow-x: hidden;
+    }
+    header { text-align: center; margin-bottom: 24px; }
+    .header-title { font-size: 2rem; color: var(--neon-blue); text-shadow: 0 0 5px var(--neon-blue), 0 0 10px var(--neon-blue); border-bottom: 2px solid var(--neon-pink); display: inline-block; padding: 8px 0; }
+
+    /* Modal Styles */
+    #welcome-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.7); backdrop-filter: blur(10px); z-index: 2000; display: flex; justify-content: center; align-items: center; transition: opacity 0.5s ease; }
+    #welcome-modal-overlay.hidden { opacity: 0; pointer-events: none; }
+    .welcome-modal-content { background: rgba(22, 27, 34, 0.75); border-radius: 20px; padding: 30px 40px; text-align: center; max-width: 550px; width: 90%; border: 2px solid transparent; background-clip: padding-box; box-shadow: 0 0 20px rgba(0, 255, 255, 0.5); position: relative; overflow: hidden; max-height: 90vh; overflow-y: auto; }
+    .welcome-modal-content::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; margin: -2px; border-radius: inherit; background: linear-gradient(45deg, var(--neon-pink), var(--neon-blue), var(--neon-green)); animation: rotate-border 4s linear infinite; }
+    @keyframes rotate-border { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .neon-subtitle { font-size: 2.5rem; font-weight: 900; color: var(--neon-blue); text-shadow: 0 0 8px var(--neon-blue), 0 0 15px var(--neon-blue), 0 0 25px var(--neon-blue); margin-bottom: 15px; width: 100%; text-align: center; }
+    .welcome-message { font-size: 1.2rem; color: #e0e0e0; margin-bottom: 25px; text-shadow: 0 0 3px rgba(0,0,0,0.5); }
+    .contact-info { margin-top: 25px; border-top: 1px dashed var(--neon-blue); padding-top: 20px; }
+    .contact-info p { font-size: 1.3rem; font-weight: bold; color: var(--neon-green); text-shadow: 0 0 5px var(--neon-green); margin-bottom: 15px; }
+    .contact-info a { display: inline-flex; align-items: center; gap: 10px; color: var(--text-color); text-decoration: none; font-size: 1.2rem; margin: 5px 10px; padding: 8px 15px; border: 1px solid var(--neon-blue); border-radius: 8px; transition: all 0.3s ease; }
+    .contact-info a:hover { background-color: var(--neon-blue); color: var(--dark-bg); box-shadow: 0 0 15px var(--neon-blue); transform: scale(1.05); }
+
+    #modal-error-msg { color: var(--neon-pink); margin-top: 15px; font-weight: bold; display: none; }
+    #user-info-form { margin-bottom: 10px; }
+    #user-info-form input { padding: 10px; border-radius: 6px; border: 1px solid var(--neon-blue); background: var(--dark-bg); color: var(--text-color); font-size: 1rem; text-align: right; width: 100%; box-sizing: border-box; margin-bottom: 10px; }
+    #start-learning-btn { width: 100%; font-size: 1.2rem; padding: 12px; }
+
+    /* Controls & Inputs */
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0 24px; padding: 16px; background: var(--card-bg); border-radius: 12px; box-shadow: 0 0 10px rgba(0,0,0,.5); }
+    .control-group { display: flex; flex-direction: column; gap: 6px; }
+    .control-group label { color: var(--neon-pink); font-size: .9rem; text-shadow: 0 0 3px var(--neon-pink); }
+    #searchInput { padding: 12px; border-radius: 8px; border: 2px solid var(--neon-blue); background: var(--dark-bg); color: var(--neon-green); font-size: 1.1rem; text-align: right; direction: rtl; width: 100%; transition: border-color var(--transition-speed); }
+    #searchInput:focus { outline: none; border-color: var(--neon-pink); box-shadow: 0 0 10px var(--neon-pink); }
+    button { background: var(--neon-green); color: var(--dark-bg); border: 0; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; box-shadow: 0 0 5px var(--neon-green); transition: background-color var(--transition-speed), transform .1s; }
+    button:hover { background: #66ff66; transform: translateY(-2px); }
+    
+    #stop-reading-btn { position: fixed; top: 20px; left: 20px; z-index: 1000; background-color: #ff1439; color: white; width: 50px; height: 50px; border-radius: 50%; font-size: 1.5rem; border: 2px solid white; box-shadow: 0 0 10px #ff1439, 0 0 20px #ff1439; display: flex; align-items: center; justify-content: center; }
+    
+    /* Pronunciation Counter */
+    #pronunciation-counter { position: fixed; bottom: 20px; left: 20px; z-index: 999; background: var(--card-bg); border: 2px solid var(--neon-blue); padding: 8px 12px; border-radius: 10px; box-shadow: 0 0 10px rgba(0, 255, 255, 0.3); display: flex; flex-direction: column; gap: 3px; font-size: 0.9rem; transition: background-color 0.3s; }
+    body.light-mode #pronunciation-counter { background: #fff; }
+
+    /* Tabs System */
+    .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 20px; direction: ltr; }
+    .tab-btn { background: #1f2730; color: var(--text-color); border: 2px solid transparent; padding: 10px 20px; border-radius: 8px; font-size: 1.1rem; cursor: pointer; transition: 0.3s; font-family: 'Segoe UI', sans-serif;}
+    .tab-btn.active { background: var(--dark-bg); border-color: var(--neon-blue); color: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); }
+    .tab-content { display: none; animation: fadeIn 0.5s; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Grid & Cards */
+    .section-container { margin-top: 24px; }
+    .section-title { font-size: 1.6rem; color: var(--neon-pink); border-bottom: 3px dashed var(--neon-pink); padding-bottom: 6px; margin-bottom: 14px; text-align: left; direction: ltr; font-family: 'Segoe UI', sans-serif;}
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    
+    @keyframes phosphor-pulse {
+        0% { box-shadow: inset 0 0 10px var(--highlight-color), 0 0 10px var(--highlight-color); background-color: rgba(255, 255, 0, 0.15); }
+        100% { box-shadow: inset 0 0 30px var(--highlight-color), 0 0 30px var(--highlight-color); background-color: rgba(255, 255, 0, 0.4); }
+    }
+    
+    .word-card.highlight { 
+        animation: phosphor-pulse 0.6s infinite alternate; 
+        border-color: var(--highlight-color);
+        transform: scale(1.02);
+        z-index: 5;
+    }
+    
+    .word-card { background: var(--card-bg); border: 1px solid var(--neon-blue); border-radius: 12px; padding: 16px; box-shadow: 0 0 10px rgba(0,0,0,.5); transition: transform .2s, border-color var(--transition-speed); cursor: pointer; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+    .word-card:hover { transform: translateY(-4px); border-color: var(--neon-pink); }
+
+    .card-tools { position: absolute; top: 10px; right: 10px; display: flex; gap: 5px; z-index: 10; }
+    .tool-btn { background: rgba(0,0,0,0.7); color: var(--neon-blue); border: 1px dashed var(--neon-blue); padding: 5px 8px; border-radius: 6px; font-size: 1rem; cursor: pointer; transition: 0.2s;}
+    .tool-btn:hover { background: var(--neon-blue); color: #000; transform: scale(1.1); }
+    .tool-btn.active-star { background: var(--highlight-color); color: #000; border-color: var(--highlight-color); box-shadow: 0 0 5px var(--highlight-color); }
+    
+    .voice-feedback { margin-top: 5px; font-size: 0.95rem; font-weight: bold; text-align: left; direction: ltr; min-height: 20px;}
+    .voice-feedback.success { color: var(--neon-green); text-shadow: 0 0 5px var(--neon-green); }
+    .voice-feedback.error { color: var(--neon-pink); text-shadow: 0 0 5px var(--neon-pink); }
+    
+    .word-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; border: 1px solid var(--neon-green); background: #0b0f14; }
+    .word-card h3 { font-size: 1.35rem; color: var(--neon-blue); margin: 4px 0; text-align: left; direction: ltr; font-family: 'Segoe UI', sans-serif;}
+    .word-card p { font-size: 1rem; color: var(--text-color); }
+    .arabic-word { font-weight: 700; color: var(--neon-pink); border-bottom: 1px dashed var(--neon-pink); padding-bottom: 4px; margin-bottom: 8px; }
+    
+    /* ستايل المثال الجديد داخل البطاقة */
+    .example-sentence { font-size: 0.95rem; color: var(--neon-green); direction: ltr; text-align: left; margin-bottom: 8px; font-family: 'Segoe UI', sans-serif; border-left: 2px solid var(--neon-blue); padding-left: 8px; margin-top: 5px; font-style: italic; background: rgba(0,0,0,0.2); padding: 5px 10px; border-radius: 4px;}
+
+    .img-status { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,.55); color: #fff; padding: 2px 8px; font-size: .8rem; border-radius: 6px; }
+
+    .card-mini-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 12px; justify-content: center; }
+    .card-mini-actions button { font-size: 0.85rem; padding: 6px 5px; flex: 1; border-radius: 6px; }
+    .btn-play-here { background: var(--neon-blue); color: var(--dark-bg); box-shadow: 0 0 5px var(--neon-blue); }
+    .btn-play-here:hover { background: #66ffff; }
+    .btn-memo-here { background: var(--neon-pink); color: var(--text-color); box-shadow: 0 0 5px var(--neon-pink); }
+    .btn-memo-here:hover { background: #ff33d1; }
+    .btn-review-here { background: var(--highlight-color); color: var(--dark-bg); box-shadow: 0 0 5px var(--highlight-color); }
+    .btn-review-here:hover { background: #ffff66; }
+    
+    /* Progress bar */
+    .progress { margin-top: 8px; height: 8px; background: #222; border-radius: 6px; overflow: hidden; margin-bottom: 15px;}
+    .progress > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--neon-green), var(--neon-blue)); transition: width .2s; }
+
+    /* Practice UI */
+    .practice-q-card { background: var(--card-bg); border: 2px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: border-color 0.3s;}
+    .practice-q-text { font-size: 1.25rem; font-weight: bold; color: var(--text-color); margin-bottom: 15px; direction: ltr; text-align: left; font-family: 'Segoe UI', sans-serif;}
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .option-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 12px; border-radius: 8px; font-size: 1.1rem; cursor: pointer; transition: 0.2s; text-align: center; direction: ltr; font-family: 'Segoe UI', sans-serif;}
+    .option-btn:hover { background: #334155; }
+    .option-btn.correct { background: var(--neon-green); color: #000; border-color: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
+    .option-btn.wrong { background: var(--neon-pink); color: #fff; border-color: var(--neon-pink); }
+    .option-btn.correct-hint { background: #34d399; color: #000; border-color: #34d399; }
+    .practice-feedback { margin-top: 15px; font-size: 1.1rem; font-weight: bold; display: none; text-align: right; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 8px; border-right: 4px solid; font-family: 'Cairo', sans-serif; line-height: 1.6;}
+
+    .submit-practice-btn { width: 100%; font-size: 1.3rem; margin-top: 20px; padding: 15px; background: linear-gradient(45deg, var(--neon-pink), #ff00c1); color: white; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 0 15px var(--neon-pink); font-weight: bold; transition: 0.3s; font-family: 'Segoe UI', sans-serif;}
+    .submit-practice-btn:hover { background: linear-gradient(45deg, #ff00c1, var(--neon-blue)); transform: scale(1.02); }
+    
+    .certificate { background: linear-gradient(135deg, #0d1117, #161b22); border: 4px solid #ffd700; border-radius: 15px; padding: 40px 20px; text-align: center; box-shadow: 0 0 30px rgba(255, 215, 0, 0.4); margin-top: 30px; position: relative; overflow: hidden; animation: fadeIn 1s; }
+    .cert-title { font-size: 2.5rem; color: #ffd700; margin-bottom: 10px; font-weight: 900; text-shadow: 0 0 10px #ffd700;}
+    .cert-name { font-size: 2.2rem; color: var(--neon-blue); font-weight: bold; margin: 15px 0; border-bottom: 2px dashed var(--neon-blue); display: inline-block; padding: 5px 30px; text-shadow: 0 0 8px var(--neon-blue);}
+    .cert-score { font-size: 1.6rem; color: #fff; margin-bottom: 15px; font-weight: bold;}
+    .cert-message { font-size: 1.4rem; color: var(--neon-green); margin-bottom: 15px; text-shadow: 0 0 5px var(--neon-green);}
+    .trophy-icon { font-size: 4.5rem; margin: 15px 0; text-shadow: 0 0 20px #ffd700;}
+
+    @media (max-width: 600px) { .welcome-modal-content { padding: 20px 15px; width: 95%; } .options-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div id="welcome-modal-overlay">
+      <div class="welcome-modal-content">
+          <h2 class="neon-subtitle">Welcome Student!</h2>
+          <p class="welcome-message">York 3 - Unit 6: Vocabulary & Practice </p>
+          <div id="modal-form-container">
+            <form id="user-info-form" onsubmit="return false;">
+              <input type="text" id="userName" placeholder="الاسم ثلاثي" required />
+              <input type="text" id="userGroup" placeholder="المجموعة" required />
+              <input type="date" id="userDate" required />
+            </form>
+            <button id="start-learning-btn">ابدأ التعلم</button>
+            <p id="modal-error-msg">الرجاء إدخال الاسم والمجموعة أولاً.</p>
+          </div>
+          <div class="contact-info">
+              <p>بالتوفيق والنجاح 🌟</p>
+          </div>
+      </div>
+  </div>
+
+  <button id="stop-reading-btn" title="إيقاف القراءة">✋️</button>
+
+  <div id="pronunciation-counter">
+    <span style="color: var(--neon-green); font-weight: bold;">صحيح: <span id="correct-count">0</span> ✅</span>
+    <span style="color: var(--neon-pink); font-weight: bold;">خاطئ: <span id="incorrect-count">0</span> ❌</span>
+    <span style="color: var(--neon-blue); font-weight: bold; border-top: 1px dashed var(--neon-blue); padding-top: 3px; margin-top: 3px;">الإجمالي: <span id="total-words-count">0</span> 📚</span>
+  </div>
+
+  <header>
+    <h1 class="header-title">York 3 - Unit 6</h1>
+  </header>
+
+  <div class="controls">
+    <div class="control-group" style="grid-column: 1 / -1;">
+        <input type="text" id="searchInput" placeholder="...🔍 ابحث عن كلمة بالإنجليزية هنا" />
+    </div>
+    <button id="readAllBtn">قراءة محتوى التبويب المفتوح</button>
+    <button id="memoriesBtn">Memories</button>
+    <button id="quickReviewBtn">مراجعة سريعة</button>
+    <button id="reviewDiffBtn" style="background: var(--highlight-color); color: var(--dark-bg); box-shadow: 0 0 5px var(--highlight-color);">مراجعة الكلمات الصعبة ⭐</button>
+    <div class="control-group">
+      <label for="speedSlider" id="speedValue">سرعة القراءة: 1.0x</label>
+      <input type="range" id="speedSlider" min="0.5" max="2.0" step="0.1" value="1.0" />
+    </div>
+    <div class="control-group">
+      <label for="spellingSpeedSlider" id="spellingSpeedValue">سرعة التهجئة: 0.4x</label>
+      <input type="range" id="spellingSpeedSlider" min="0.1" max="1.0" step="0.1" value="0.4" />
+    </div>
+    <button id="modeToggleBtn">الوضع الليلي / النهاري</button>
+    <button id="repeatToggleBtn" data-repeats="1">تكرار: 1 مرة</button>
+  </div>
+
+  <div class="progress" aria-label="تقدم تحميل الصور"><span id="progressBar"></span></div>
+
+  <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('tab-all')">All Words</button>
+      <button class="tab-btn" onclick="openTab('tab-section1')">Sec 1: Describing People</button>
+      <button class="tab-btn" onclick="openTab('tab-section2')">Sec 2: Abilities & Quirks</button>
+      <button class="tab-btn" onclick="openTab('tab-section3')">Sec 3: Verbs & Vocab</button>
+      <button class="tab-btn" onclick="openTab('tab-practice')" style="border-color: var(--neon-pink); color: var(--neon-pink); box-shadow: 0 0 10px rgba(255,0,193,0.3);">Let's Practice 🎯</button>
+  </div>
+
+  <main id="main-content">
+      <div id="tab-all" class="tab-content active"><h2 class="section-title">All Words</h2><div class="card-grid" id="grid-all"></div></div>
+      <div id="tab-section1" class="tab-content"><h2 class="section-title">Section 1: Describing People</h2><div class="card-grid" id="grid-section1"></div></div>
+      <div id="tab-section2" class="tab-content"><h2 class="section-title">Section 2: Abilities & Quirks</h2><div class="card-grid" id="grid-section2"></div></div>
+      <div id="tab-section3" class="tab-content"><h2 class="section-title">Section 3: Verbs & New Vocabulary</h2><div class="card-grid" id="grid-section3"></div></div>
+      
+      <div id="tab-practice" class="tab-content">
+          <h2 class="section-title" style="text-align: center; font-size: 2rem; color: var(--neon-pink); direction: ltr;">Let's Practice! 🎯</h2>
+          <div id="practice-container"></div>
+      </div>
+  </main>
+
+<script>
+  // ======================= DATA (Extracted from PDF) =======================
+  const vocabulary = [
+    // Section 1: Describing People
+    { en: "Articulate", ar: "فَصِيحٌ / لَبِقٌ", example: "He is articulate and speaks clearly.", type: "section1" },
+    { en: "Dedicated", ar: "مُخْلِصٌ / مُتَفَانٍ", example: "She is dedicated to her new job.", type: "section1" },
+    { en: "Meticulous", ar: "دَقِيقٌ جِدًّا", example: "She is meticulous about her homework.", type: "section1" },
+    { en: "Arrogant", ar: "مُتَكَبِّرٌ / مَغْرُورٌ", example: "Don't be arrogant with your friends.", type: "section1" },
+    { en: "Eccentric", ar: "غَرِيبُ الْأَطْوَارِ", example: "The old man has eccentric habits.", type: "section1" },
+    { en: "Outgoing", ar: "اِجْتِمَاعِيٌّ", example: "Sarah is very outgoing and has many friends.", type: "section1" },
+    { en: "Sensible", ar: "حَكِيمٌ / عَقْلَانِيٌّ", example: "It is sensible to wear a coat in winter.", type: "section1" },
+    { en: "Sensitive", ar: "حَسَّاسٌ", example: "He is sensitive to loud noises.", type: "section1" },
+    { en: "Absent-minded", ar: "شَارِدُ الذِّهْنِ", example: "My absent-minded brother lost his keys.", type: "section1" },
+    { en: "Logical", ar: "مَنْطِقِيٌّ", example: "He uses logical steps to solve math.", type: "section1" },
+
+    // Section 2: Abilities & Quirks
+    { en: "Debating issues", ar: "مُنَاقَشَةُ الْقَضَايَا", example: "He is good at debating issues.", type: "section2" },
+    { en: "Doing puzzles", ar: "حَلُّ الْأَلْغَازِ", example: "I enjoy doing puzzles in my free time.", type: "section2" },
+    { en: "Fidgets", ar: "يَتَمَلْمَلُ", example: "The boy fidgets when he is nervous.", type: "section2" },
+    { en: "Giggles", ar: "يُقَهْقِهُ (ضَحِكٌ خَفِيفٌ)", example: "She giggles at everything you say.", type: "section2" },
+    { en: "Shrugs", ar: "يَهُزُّ كَتِفَيْهِ", example: "He shrugs when he doesn't know the answer.", type: "section2" },
+    { en: "Bites nails", ar: "يَقْضِمُ أَظَافِرَهُ", example: "He bites his nails when he is stressed.", type: "section2" },
+    { en: "Making speeches", ar: "إِلْقَاءُ الْخَطَابَاتِ", example: "He is confident in making speeches.", type: "section2" },
+    { en: "Taps feet", ar: "يَنْقُرُ بِقَدَمَيْهِ", example: "She taps her feet while listening to music.", type: "section2" },
+    { en: "Frowns", ar: "يَعْبِسُ / يُكَشِّرُ", example: "He frowns when he is deep in thought.", type: "section2" },
+    { en: "Telling jokes", ar: "إِلْقَاءُ النِّكَاتِ", example: "My uncle is famous for telling jokes.", type: "section2" },
+
+    // Section 3: Verbs & New Vocabulary
+    { en: "Tiptoe", ar: "يَمْشِي بِهُدُوءٍ", example: "I tiptoe so I don't wake the baby.", type: "section3" },
+    { en: "Whisper", ar: "يَهْمِسُ", example: "They whisper in the library.", type: "section3" },
+    { en: "Stare at", ar: "يُحَدِّقُ فِي", example: "Don't stare at people, it's rude.", type: "section3" },
+    { en: "Strode", ar: "مَشَى بِخُطَوَاتٍ وَاسِعَةٍ", example: "The manager strode into the office.", type: "section3" },
+    { en: "Child prodigy", ar: "طِفْلٌ مُعْجِزَةٌ", example: "Mozart was a child prodigy.", type: "section3" },
+    { en: "Pay off", ar: "يُؤْتِي ثِمَارًا / يَنْجَحُ", example: "Your hard work will pay off soon.", type: "section3" },
+    { en: "Amateur", ar: "هَاوٍ", example: "He is an amateur photographer.", type: "section3" },
+    { en: "Mature", ar: "نَاضِجٌ", example: "He behaves in a mature way.", type: "section3" },
+    { en: "Obsessed with", ar: "مَهْوُوسٌ بِـ", example: "He is obsessed with football.", type: "section3" },
+    { en: "Make sacrifices", ar: "يُقَدِّمُ تَضْحِيَاتٍ", example: "Parents make sacrifices for their kids.", type: "section3" }
+  ];
+
+  const practiceQuestions = [
+    // Section 1 Questions
+    { q: "Someone who expresses themselves clearly and effectively is", options: ["Arrogant", "Articulate", "Reclusive", "Absent-minded"], answer: "Articulate", exp: "ممتاز! الشخص الذي يعبر عن نفسه بوضوح وفعالية هو شخص (فصيح / لبق) ويسمى Articulate." },
+    { q: "A person who is very careful and pays great attention to every small detail is", options: ["Meticulous", "Eccentric", "Outgoing", "Balanced"], answer: "Meticulous", exp: "أحسنت! الشخص الذي يهتم بكل التفاصيل الصغيرة هو شخص (دقيق جداً) أي Meticulous." },
+    { q: "John is so .......; he always thinks he is better than everyone else.", options: ["Dedicated", "Sensitive", "Arrogant", "Thoughtful"], answer: "Arrogant", exp: "صحيح! جون يعتقد دائماً أنه أفضل من الآخرين، إذاً هو شخص (مغرور أو متكبر) Arrogant." },
+    { q: "An ....... person loves meeting new people and being in social groups.", options: ["Analytical", "Outgoing", "Reserved", "Single-minded"], answer: "Outgoing", exp: "رائع! الشخص الذي يحب مقابلة الناس والتواجد في مجموعات اجتماعية هو شخص (اجتماعي) Outgoing." },
+    { q: "It would be ....... to take an umbrella since the sky is very dark.", options: ["Sensitive", "Sensible", "Hostile", "Witty"], answer: "Sensible", exp: "ممتاز! بما أن السماء مظلمة، فمن (الحكمة / العقلاني) Sensible أن تأخذ مظلة معك." },
+    { q: "He is ....... to his work; he spends 12 hours a day in the office.", options: ["Dedicated", "Arrogant", "Creative", "Balanced"], answer: "Dedicated", exp: "أحسنت الاختيار! هو يقضي 12 ساعة في المكتب، لذلك هو (مخلص / متفانٍ) Dedicated لعمله." },
+    { q: "An ....... person has strange or unusual habits that others might find odd.", options: ["Energetic", "Eccentric", "Enthusiastic", "Logical"], answer: "Eccentric", exp: "صحيح! الشخص الذي لديه عادات غريبة وغير معتادة هو شخص (غريب الأطوار) Eccentric." },
+    { q: "Sarah is very .......; she gets upset easily if someone says something mean.", options: ["Sensible", "Sensitive", "Ambitious", "Driven"], answer: "Sensitive", exp: "إجابة صحيحة! سارة تنزعج بسهولة من الكلام القاسي، لذلك هي (حساسة) Sensitive." },
+    { q: "My grandfather is quite .......; he forgets where he puts his glasses every day.", options: ["Single-minded", "Absent-minded", "Analytical", "Idealistic"], answer: "Absent-minded", exp: "رائع! جدي ينسى أين يضع نظارته كل يوم، فهو (شارد الذهن) Absent-minded." },
+    { q: "A ....... person uses reason and facts to solve problems.", options: ["Creative", "Logical", "Hostile", "Reclusive"], answer: "Logical", exp: "ممتاز! الشخص الذي يستخدم العقل والحقائق لحل المشكلات هو شخص (منطقي) Logical." },
+
+    // Section 2 Questions
+    { q: "He is great at .......; he can win any argument with facts.", options: ["Doing puzzles", "Debating issues", "Telling jokes", "Blinking"], answer: "Debating issues", exp: "أحسنت! بما أنه يستطيع الفوز بأي نقاش بالحقائق، فهو رائع في (مناقشة القضايا) Debating issues." },
+    { q: "When she is nervous, she ....... with her pen during the exam.", options: ["Fidgets", "Shrugs", "Stares", "Snarls"], answer: "Fidgets", exp: "صحيح! عندما تكون متوترة في الامتحان، فهي (تتململ) Fidgets بقلمها." },
+    { q: "Some people bite their ....... when they are stressed.", options: ["Feet", "Nails", "Hair", "Eyes"], answer: "Nails", exp: "إجابة دقيقة! بعض الناس يقضمون (أظافرهم) Nails عندما يكونون متوترين." },
+    { q: "He just ....... his shoulders because he didn't know the answer.", options: ["Tapped", "Shrugged", "Giggled", "Blinked"], answer: "Shrugged", exp: "رائع! لأنه لم يعرف الإجابة، هو فقط (هز كتفيه) Shrugged." },
+    { q: "My brother is very good at .......; he solves the Rubik's cube in seconds.", options: ["Making speeches", "Playing sports", "Doing puzzles", "Tipping"], answer: "Doing puzzles", exp: "أحسنت! أخي يحل مكعب روبيك في ثوانٍ، فهو عبقري في (حل الألغاز) Doing puzzles." },
+    { q: "She couldn't stop ....... after her friend told a funny story.", options: ["Frowning", "Giggling", "Shrugging", "Tapping"], answer: "Giggling", exp: "صحيح! بعد أن سمعت القصة المضحكة، لم تستطع التوقف عن (القهقهة / الضحك الخفيف) Giggling." },
+    { q: "To be a good leader, you should be good at ....... to inspire people.", options: ["Biting nails", "Making speeches", "Fidgeting", "Blinking"], answer: "Making speeches", exp: "ممتاز! لتكون قائداً وتلهم الناس، يجب أن تجيد (إلقاء الخطابات) Making speeches." },
+    { q: "He constantly ....... his feet on the floor when he listens to music.", options: ["Taps", "Blinks", "Frowns", "Shrugs"], answer: "Taps", exp: "إجابة صحيحة! عندما يستمع للموسيقى، هو (ينقر) Taps بقدميه على الأرض." },
+    { q: "A person who is good at ....... usually has many friends.", options: ["Frowning", "Getting on with people", "Being reclusive", "Snarling"], answer: "Getting on with people", exp: "رائع! الشخص الذي يجيد (الانسجام والتواصل مع الناس) Getting on with people يحظى بأصدقاء كثر." },
+    { q: "He ....... when he is angry or confused.", options: ["Giggles", "Frowns", "Taps", "Shrugs"], answer: "Frowns", exp: "أحسنت! عندما يكون غاضباً أو مرتبكاً، هو (يعبس / يكشر) Frowns." },
+
+    // Section 3 Questions
+    { q: "I had to ....... so I wouldn't wake up my sleeping parents.", options: ["Stride", "Tiptoe", "Snarl", "Exclaim"], answer: "Tiptoe", exp: "ممتاز! كان عليّ أن (أمشي بهدوء / على أطراف أصابعي) Tiptoe حتى لا أوقظ والديّ." },
+    { q: "\"Please help me!\" she ....... urgently.", options: ["Whispered", "Begged", "Stared", "Strolled"], answer: "Begged", exp: "إجابة صحيحة! بما أنها تطلب المساعدة بإلحاح فهي (توسلت) Begged. (وقد يكون قصدها Whispered إذا كانت تتحدث بصوت خافت جداً)." },
+    { q: "It's rude to ....... at people for a long time.", options: ["Stare", "Whisper", "Giggles", "Shrug"], answer: "Stare", exp: "أحسنت! من الوقاحة أن (تحدق أو تطيل النظر) Stare في الناس لفترة طويلة." },
+    { q: "The thief ....... quietly so the police wouldn't hear him.", options: ["Exclaimed", "Whispered", "Snarled", "Strode"], answer: "Whispered", exp: "رائع! اللص (همس) Whispered بهدوء حتى لا تسمعه الشرطة." },
+    { q: "Mozart was a .......; he started composing music at the age of five.", options: ["Child prodigy", "Amateur", "Critic", "Peer"], answer: "Child prodigy", exp: "ممتاز! موزارت كان (طفل معجزة) Child prodigy لأنه بدأ التأليف في سن صغيرة جداً." },
+    { q: "All your hard work will ....... when you get your exam results.", options: ["Fall about", "Pay off", "Start off", "End up"], answer: "Pay off", exp: "صحيح! كل عملك الجاد (سيؤتي ثماره / سينجح) Pay off عندما تحصل على النتائج." },
+    { q: "An ....... does something for fun, not as a professional job.", options: ["Amateur", "Expert", "Artist", "Athlete"], answer: "Amateur", exp: "إجابة دقيقة! الـ (هاوي) Amateur هو من يمارس شيئاً للمتعة وليس كوظيفة." },
+    { q: "The wolf ....... at the hunters to warn them to stay away.", options: ["Whispered", "Snarled", "Giggled", "Tiptoed"], answer: "Snarled", exp: "رائع! الذئب (كشر عن أنيابه / زمجر) Snarled ليحذر الصيادين للابتعاد." },
+    { q: "He is ....... with video games; he plays them all day and night.", options: ["Obsessed with", "Interested on", "Good at", "Fed up"], answer: "Obsessed with", exp: "أحسنت! بما أنه يلعب ليل نهار فهو (مهووس بـ) Obsessed with ألعاب الفيديو." },
+    { q: "Parents often make many ....... for the sake of their children.", options: ["Exhibitions", "Sacrifices", "Treatises", "Gigs"], answer: "Sacrifices", exp: "إجابة رائعة! الآباء يقدمون الكثير من (التضحيات) Sacrifices من أجل أبنائهم." }
+  ];
+
+  // ======================= LOGIC =======================
+  
+  const IMG_CACHE_PREFIX = 'york3_u6_img_';
+  const PIXABAY_API_KEY = '55174889-4beb6fc649c3c3d196c624ce0';
+  let difficultWords = JSON.parse(localStorage.getItem('york3_u6_diff') || '[]');
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let correctPronunciations = 0, incorrectPronunciations = 0;
+
+  function toKey(term){ return IMG_CACHE_PREFIX + term.toLowerCase(); }
+  function readCache(term){ try { return localStorage.getItem(toKey(term)); } catch(e){ return null; } }
+  function writeCache(term, dataUrl){ try { localStorage.setItem(toKey(term), dataUrl); } catch(e){} }
+
+  async function searchPixabay(term, isReload = false) {
+    const url = `https://pixabay.com/api/?key=${PIXABAY_API_KEY}&q=${encodeURIComponent(term)}&image_type=photo&orientation=horizontal&safesearch=true&per_page=15`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('API Error');
+    const data = await res.json();
+    if (!data.hits || data.hits.length === 0) throw new Error('No results');
+    let index = isReload ? Math.floor(Math.random() * data.hits.length) : 0;
+    return data.hits[index].webformatURL;
+  }
+
+  async function blobToDataUrl(blob){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob);
+    });
+  }
+
+  async function getRealImageBase64(term, forcePixabay = false, isReload = false) {
+    const cached = readCache(term);
+    if (cached && !isReload) return cached; 
+    try {
+        const finalUrl = await searchPixabay(term, isReload);
+        const res = await fetch(finalUrl, { cache: 'no-store' });
+        const blob = await res.blob();
+        const dataUrl = await blobToDataUrl(blob);
+        writeCache(term, dataUrl);
+        return dataUrl;
+    } catch(e) {
+        return `data:image/svg+xml;charset=UTF-8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150"><rect width="200" height="150" fill="%231f2730"/><text x="50%" y="50%" fill="%2300ffff" font-size="24" font-family="sans-serif" dominant-baseline="middle" text-anchor="middle">${term.substring(0,10)}</text></svg>`;
+    }
+  }
+
+  async function hydrateImagesForAllCards(){
+    const cards = Array.from(document.querySelectorAll('.word-card'));
+    const bar = document.getElementById('progressBar');
+    let done = 0;
+    const updateBar = () => { bar.style.width = `${Math.round((done / Math.max(cards.length,1))*100)}%`; };
+    updateBar();
+    for (const card of cards){
+      const term = card.dataset.en;
+      const imgEl = card.querySelector('img');
+      const status = card.querySelector('.img-status');
+      status.textContent = 'Loading...';
+      try {
+        const dataUrl = await getRealImageBase64(term);
+        imgEl.src = dataUrl;
+        status.textContent = 'Done ✓';
+      } catch(e){ status.textContent = 'Fail ↻'; }
+      done++; updateBar();
+      if(done < cards.length) await new Promise(r=>setTimeout(r, 100));
+    }
+    setTimeout(() => { document.querySelector('.progress').style.display = 'none'; }, 1000);
+  }
+
+  function openTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      event.currentTarget.classList.add('active');
+      stopReading(); 
+  }
+
+  function playNativeVictorySound() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return; 
+      const ctx = new AudioContext();
+      const notes = [523.25, 659.25, 783.99, 1046.50]; 
+      const startTime = ctx.currentTime;
+
+      notes.forEach((freq, index) => {
+          const osc = ctx.createOscillator();
+          const gainNode = ctx.createGain();
+          osc.type = 'triangle'; 
+          osc.frequency.setValueAtTime(freq, startTime + (index * 0.15));
+          gainNode.gain.setValueAtTime(0, startTime + (index * 0.15));
+          gainNode.gain.linearRampToValueAtTime(0.3, startTime + (index * 0.15) + 0.05);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + (index * 0.15) + 0.5);
+          osc.connect(gainNode); gainNode.connect(ctx.destination);
+          osc.start(startTime + (index * 0.15)); osc.stop(startTime + (index * 0.15) + 0.5);
+      });
+  }
+
+  function triggerExplosion() {
+      playNativeVictorySound();
+      const colors = ['#ff00c1', '#00ffff', '#39ff14', '#ffff00'];
+      for (let i = 0; i < 60; i++) {
+          createExplosionParticle(colors[Math.floor(Math.random() * colors.length)], 'left');
+          createExplosionParticle(colors[Math.floor(Math.random() * colors.length)], 'right');
+      }
+  }
+
+  function createExplosionParticle(color, side) {
+      const confetti = document.createElement('div');
+      confetti.style.position = 'fixed'; confetti.style.bottom = '-10px';
+      confetti.style.left = side === 'left' ? (Math.random() * 10 + '%') : (90 - Math.random() * 10 + '%');
+      confetti.style.width = Math.random() * 10 + 5 + 'px'; confetti.style.height = Math.random() * 20 + 10 + 'px';
+      confetti.style.backgroundColor = color; confetti.style.zIndex = '999999'; confetti.style.pointerEvents = 'none';
+      document.body.appendChild(confetti);
+      const xMove = side === 'left' ? (Math.random() * 60 + 10) + 'vw' : (-Math.random() * 60 - 10) + 'vw';
+      const yMove = (-Math.random() * 100 - 40) + 'vh';
+      const animation = confetti.animate([
+          { transform: `translate3d(0,0,0) rotate(0deg)`, opacity: 1 },
+          { transform: `translate3d(${xMove}, ${yMove}, 0) rotate(${Math.random()*1080}deg)`, opacity: 0 }
+      ], { duration: Math.random() * 1500 + 1000, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      animation.onfinish = () => confetti.remove();
+  }
+
+  function renderPractice() {
+      const container = document.getElementById('practice-container');
+      container.innerHTML = '';
+      practiceQuestions.forEach((pq, index) => {
+          const card = document.createElement('div');
+          card.className = 'practice-q-card';
+          card.dataset.answered = "false";
+          
+          const qText = document.createElement('div');
+          qText.className = 'practice-q-text';
+          qText.innerHTML = `${index + 1}. ${pq.q}`;
+          
+          const grid = document.createElement('div');
+          grid.className = 'options-grid';
+          
+          const feedback = document.createElement('div');
+          feedback.className = 'practice-feedback';
+
+          pq.options.forEach(opt => {
+              const btn = document.createElement('button');
+              btn.className = 'option-btn';
+              btn.textContent = opt;
+              btn.onclick = () => {
+                  if(card.dataset.answered === "true") return; 
+                  card.dataset.answered = "true";
+                  
+                  if(opt === pq.answer) {
+                      btn.classList.add('correct');
+                      card.dataset.correct = "true";
+                      feedback.innerHTML = `<strong>رائع إجابة صحيحة! 👏</strong><br><span>${pq.exp}</span>`;
+                      feedback.style.color = 'var(--neon-green)';
+                      feedback.style.borderRightColor = 'var(--neon-green)';
+                      triggerExplosion();
+                  } else {
+                      btn.classList.add('wrong');
+                      card.dataset.correct = "false";
+                      feedback.innerHTML = `<strong>إجابة خاطئة! الإجابة الصحيحة: ${pq.answer}</strong><br><span>${pq.exp}</span>`;
+                      feedback.style.color = 'var(--neon-pink)';
+                      feedback.style.borderRightColor = 'var(--neon-pink)';
+                      Array.from(grid.children).forEach(b => { if(b.textContent === pq.answer) b.classList.add('correct-hint'); });
+                  }
+                  feedback.style.display = 'block';
+              };
+              grid.appendChild(btn);
+          });
+          card.appendChild(qText); card.appendChild(grid); card.appendChild(feedback);
+          container.appendChild(card);
+      });
+
+      const submitBtn = document.createElement('button');
+      submitBtn.textContent = 'Finish Practice & Get Certificate 🏆';
+      submitBtn.className = 'submit-practice-btn';
+      submitBtn.onclick = showPracticeCertificate;
+      container.appendChild(submitBtn);
+
+      const certDiv = document.createElement('div');
+      certDiv.id = 'practice-certificate'; certDiv.style.display = 'none';
+      container.appendChild(certDiv);
+  }
+
+  function showPracticeCertificate() {
+      const cards = document.querySelectorAll('.practice-q-card');
+      let answered = 0, correct = 0;
+      cards.forEach(c => { if(c.dataset.answered === "true") { answered++; if(c.dataset.correct === "true") correct++; } });
+
+      if(answered < practiceQuestions.length) { alert('عذراً! الرجاء إجابة جميع الأسئلة للحصول على الشهادة.'); return; }
+
+      const userName = document.getElementById('userName').value.trim() || 'طالب متميز';
+      const total = practiceQuestions.length;
+      const percentage = Math.round((correct / total) * 100);
+      let message = '', trophy = '';
+      
+      if (percentage === 100) { message = 'أنت بطل حقيقي! درجة نهائية مثالية! 🌟'; trophy = '🏆🏆🏆'; triggerExplosion(); setTimeout(triggerExplosion, 800); } 
+      else if (percentage >= 80) { message = 'أداء رائع وممتاز جداً! 👏'; trophy = '🥇'; triggerExplosion(); } 
+      else if (percentage >= 50) { message = 'عمل جيد! لقد حاولت بجد، ويمكنك الأفضل! 👍'; trophy = '🥈'; } 
+      else { message = 'لا بأس! هذه البداية فقط، راجع الدروس وحاول مرة أخرى! 💪'; trophy = '🥉'; }
+
+      const certDiv = document.getElementById('practice-certificate');
+      certDiv.innerHTML = `
+          <div class="certificate">
+              <div class="cert-title">Certificate of Achievement</div>
+              <div class="trophy-icon">${trophy}</div>
+              <div style="font-size: 1.2rem; color: #ccc;">Proudly presented to</div>
+              <div class="cert-name">${userName}</div>
+              <div class="cert-score">Score: ${correct} / ${total} (${percentage}%)</div>
+              <div class="cert-message">${message}</div>
+              <div style="font-size: 1rem; color: #888; margin-top: 15px;">York 3 - Unit 6</div>
+          </div>
+      `;
+      certDiv.style.display = 'block';
+      certDiv.scrollIntoView({ behavior: 'smooth' });
+      document.querySelector('.submit-practice-btn').style.display = 'none';
+  }
+
+  let isReading = false, readingQueue = [], currentHighlightElement = null, repeatCount = 1, speechRate = 1.0, spellingRate = 0.4;
+  
+  function toggleDifficult(card, btn) {
+      const en = card.dataset.en;
+      if (difficultWords.includes(en)) {
+          difficultWords = difficultWords.filter(w => w !== en); btn.classList.remove('active-star');
+      } else { difficultWords.push(en); btn.classList.add('active-star'); }
+      localStorage.setItem('york3_u6_diff', JSON.stringify(difficultWords));
+  }
+
+  function startVoiceLab(card) {
+      if(!SpeechRec) { alert('عذراً، متصفحك لا يدعم خاصية الميكروفون.'); return; }
+      const targetWord = card.dataset.en.toLowerCase().replace(/[^a-z\s]/g, '').trim();
+      const feedbackEl = card.querySelector('.voice-feedback');
+      feedbackEl.textContent = "Listening... say the word 🎤"; feedbackEl.className = 'voice-feedback';
+
+      const rec = new SpeechRec(); rec.lang = 'en-US';
+      rec.onresult = (e) => {
+          const spoken = e.results[0][0].transcript.toLowerCase().replace(/[^a-z\s]/g, '').trim();
+          if(spoken === targetWord || spoken.includes(targetWord) || targetWord.includes(spoken)) {
+              feedbackEl.textContent = `Perfect! ✅ (${spoken})`; feedbackEl.classList.add('success');
+              triggerExplosion(); correctPronunciations++; document.getElementById('correct-count').textContent = correctPronunciations;
+          } else {
+              feedbackEl.textContent = `Try Again ❌ (Heard: ${spoken})`; feedbackEl.classList.add('error');
+              speak(targetWord, 'en-US', () => {}, 0.85); incorrectPronunciations++; document.getElementById('incorrect-count').textContent = incorrectPronunciations;
+          }
+      };
+      rec.start();
+  }
+
+  async function reloadCardImage(card){
+    const term = card.dataset.en; 
+    try { localStorage.removeItem(toKey(term)); } catch(e){}
+    const status = card.querySelector('.img-status'); status.textContent = 'Reloading...';
+    try { const dataUrl = await getRealImageBase64(term, true, true); card.querySelector('img').src = dataUrl; status.textContent = '✓'; } catch(e){ status.textContent = 'x'; }
+  }
+
+  function speak(text, lang = 'en-US', cb = () => {}, forceRate = null) {
+      if (!window.speechSynthesis) return;
+      const u = new SpeechSynthesisUtterance(text); u.lang = lang; u.rate = (forceRate !== null) ? forceRate : speechRate; u.onend = cb; window.speechSynthesis.speak(u);
+  }
+  function highlightElement(el) {
+      if (currentHighlightElement) currentHighlightElement.classList.remove('highlight');
+      if (el) { el.classList.add('highlight'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); currentHighlightElement = el; } else currentHighlightElement = null;
+  }
+  function stopReading() {
+      isReading = false; window.speechSynthesis && window.speechSynthesis.cancel(); readingQueue = []; highlightElement(null);
+      document.getElementById('readAllBtn').textContent = 'قراءة محتوى التبويب المفتوح';
+  }
+  function playQueue() {
+      if (!isReading || readingQueue.length === 0) { stopReading(); return; }
+      const { el, text, lang, rate } = readingQueue.shift(); highlightElement(el); speak(text, lang, playQueue, rate || null);
+  }
+  function startReading(elements, btn) {
+    if (isReading) { stopReading(); return; }
+    btn.textContent = 'إيقاف القراءة'; isReading = true; readingQueue = [];
+    
+    elements.forEach(el => {
+        const en = el.dataset.en, ar = el.dataset.ar, ex = el.dataset.example;
+        for (let i = 0; i < repeatCount; i++) { 
+          readingQueue.push({ el, text: ar, lang: 'ar-EG' }); 
+          readingQueue.push({ el, text: en, lang: 'en-US' }); 
+          if(ex) readingQueue.push({ el, text: ex, lang: 'en-US' }); // ينطق المثال أيضاً
+        }
+    });
+    playQueue();
+  }
+
+  function startMemoriesReading(elements, btn) {
+    if (isReading) { stopReading(); return; }
+    btn.textContent = 'إيقاف المراجعة'; isReading = true; readingQueue = [];
+    elements.forEach(el => {
+      const en = el.dataset.en, ar = el.dataset.ar, en_spelled = en.split('').join(', '); 
+      for (let i = 0; i < 4; i++) {
+        readingQueue.push({ el, text: en, lang: 'en-US' }); readingQueue.push({ el, text: ar, lang: 'ar-EG' }); readingQueue.push({ el, text: ar, lang: 'ar-EG' }); readingQueue.push({ el, text: en, lang: 'en-US' }); readingQueue.push({ el, text: en_spelled, lang: 'en-US', rate: spellingRate });
+      }
+    });
+    playQueue();
+  }
+  function startQuickReviewReading(elements, btn) {
+    if (isReading) { stopReading(); return; }
+    btn.textContent = 'إيقاف المراجعة السريعة'; isReading = true; readingQueue = [];
+    elements.forEach(el => {
+      const en = el.dataset.en, ar = el.dataset.ar;
+      for (let i = 0; i < 2; i++) { readingQueue.push({ el, text: ar, lang: 'ar-EG' }); readingQueue.push({ el, text: en, lang: 'en-US' }); readingQueue.push({ el, text: en, lang: 'en-US' }); readingQueue.push({ el, text: ar, lang: 'ar-EG' }); }
+    });
+    playQueue();
+  }
+  function getActiveVisibleCards() { const activeTab = document.querySelector('.tab-content.active'); if(!activeTab) return []; return [...activeTab.querySelectorAll('.word-card')].filter(c => c.style.display !== 'none'); }
+
+  window.addEventListener('load', () => {
+
+      vocabulary.forEach(w => {
+          const isFav = difficultWords.includes(w.en) ? 'active-star' : '';
+          const html = `
+              <div class="card-tools">
+                <button class="tool-btn btn-mic" title="Mic">🎤</button>
+                <button class="tool-btn btn-star ${isFav}" title="Star">⭐</button>
+                <button class="tool-btn reload-btn" title="Reload">↻</button>
+              </div>
+              <span class="img-status">...</span>
+              <img alt="${w.en}" loading="lazy">
+              <p class="arabic-word">${w.ar}</p>
+              <h3>${w.en}</h3>
+              ${w.example ? `<p class="example-sentence">"${w.example}"</p>` : ''}
+              <div class="voice-feedback"></div>
+              <div class="card-mini-actions">
+                <button class="btn-play-here">▶️ قراءة</button>
+                <button class="btn-memo-here">🧠 تحفيظ</button>
+                <button class="btn-review-here">⚡ مراجعة</button>
+              </div>`;
+          
+          const cAll = document.createElement('div'); cAll.className = 'word-card'; cAll.dataset.en = w.en; cAll.dataset.ar = w.ar; cAll.dataset.example = w.example || ""; cAll.innerHTML = html; document.getElementById('grid-all').appendChild(cAll);
+          const cSpec = document.createElement('div'); cSpec.className = 'word-card'; cSpec.dataset.en = w.en; cSpec.dataset.ar = w.ar; cSpec.dataset.example = w.example || ""; cSpec.innerHTML = html; if(document.getElementById('grid-'+w.type)) document.getElementById('grid-'+w.type).appendChild(cSpec);
+      });
+      document.getElementById('total-words-count').textContent = vocabulary.length;
+
+      document.querySelectorAll('.word-card').forEach(c => {
+          c.addEventListener('click', () => { if(isReading){ stopReading(); setTimeout(()=>startReading([c], {textContent:''}),100); } else { startReading([c], {textContent:''}); } });
+          c.querySelector('.btn-mic').addEventListener('click', e => { e.stopPropagation(); startVoiceLab(c); });
+          c.querySelector('.btn-star').addEventListener('click', e => { 
+              e.stopPropagation(); toggleDifficult(c, e.target); 
+              const term = c.dataset.en; const isStarred = difficultWords.includes(term);
+              document.querySelectorAll(`.word-card[data-en="${term}"] .btn-star`).forEach(btn => isStarred ? btn.classList.add('active-star') : btn.classList.remove('active-star'));
+          });
+          c.querySelector('.reload-btn').addEventListener('click', e => { e.stopPropagation(); reloadCardImage(c); });
+          
+          c.querySelector('.btn-play-here').addEventListener('click', e => { e.stopPropagation(); const vis = getActiveVisibleCards(); const idx = vis.indexOf(c); if(idx !== -1) startReading(vis.slice(idx), document.getElementById('readAllBtn')); });
+          c.querySelector('.btn-memo-here').addEventListener('click', e => { e.stopPropagation(); const vis = getActiveVisibleCards(); const idx = vis.indexOf(c); if(idx !== -1) startMemoriesReading(vis.slice(idx), document.getElementById('memoriesBtn')); });
+          c.querySelector('.btn-review-here').addEventListener('click', e => { e.stopPropagation(); const vis = getActiveVisibleCards(); const idx = vis.indexOf(c); if(idx !== -1) startQuickReviewReading(vis.slice(idx), document.getElementById('quickReviewBtn')); });
+      });
+
+      renderPractice();
+
+      document.getElementById('searchInput').addEventListener('input', e => { const term = e.target.value.toLowerCase().trim(); document.querySelectorAll('.word-card').forEach(c => c.style.display = c.dataset.en.toLowerCase().includes(term) ? 'flex' : 'none'); });
+      document.getElementById('reviewDiffBtn').addEventListener('click', () => {
+          openTab('tab-all'); const cards = document.querySelectorAll('#tab-all .word-card'); let hasDiff = false;
+          cards.forEach(c => { if(difficultWords.includes(c.dataset.en)) { c.style.display = 'flex'; hasDiff = true; } else { c.style.display = 'none'; } });
+          if(!hasDiff) { alert('لم تقم بحفظ أي كلمات في المفضلة / الصعبة بعد.'); cards.forEach(c => c.style.display = 'flex'); }
+      });
+      document.getElementById('readAllBtn').addEventListener('click', e => startReading(getActiveVisibleCards(), e.target));
+      document.getElementById('memoriesBtn').addEventListener('click', e => startMemoriesReading(getActiveVisibleCards(), e.target));
+      document.getElementById('quickReviewBtn').addEventListener('click', e => startQuickReviewReading(getActiveVisibleCards(), e.target));
+      document.getElementById('speedSlider').addEventListener('input', e => { speechRate = parseFloat(e.target.value); document.getElementById('speedValue').textContent = `سرعة القراءة: ${speechRate.toFixed(1)}x`; });
+      document.getElementById('spellingSpeedSlider').addEventListener('input', e => { spellingRate = parseFloat(e.target.value); document.getElementById('spellingSpeedValue').textContent = `سرعة التهجئة: ${spellingRate.toFixed(1)}x`; });
+      document.getElementById('modeToggleBtn').addEventListener('click', () => document.body.classList.toggle('light-mode'));
+      document.getElementById('repeatToggleBtn').addEventListener('click', e => { repeatCount = (repeatCount % 3) + 1; e.target.textContent = `تكرار: ${repeatCount} مرة`; });
+
+      document.getElementById('start-learning-btn').addEventListener('click', () => {
+          if(document.getElementById('userName').value.trim() && document.getElementById('userGroup').value.trim()){
+              document.getElementById('welcome-modal-overlay').classList.add('hidden'); hydrateImagesForAllCards();
+          } else { document.getElementById('modal-error-msg').style.display='block'; }
+      });
+      const dInput = document.getElementById('userDate'); if(dInput) dInput.valueAsDate = new Date();
+      document.getElementById('stop-reading-btn').addEventListener('click', stopReading);
+  });
+</script>
+</body>
+</html>
+
+```
